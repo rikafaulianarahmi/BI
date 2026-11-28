@@ -1,0 +1,17 @@
+﻿file,baris_mentah,baris_staging,dibuang_filter_musim,nilai_kosong
+races.csv,1172,114,1058,340
+results.csv,27612,2278,25334,2788
+sprint_results.csv,612,480,132,467
+qualifying.csv,11342,2277,9065,1780
+drivers.csv,865,865,0,1559
+constructors.csv,214,214,0,0
+circuits.csv,78,78,0,0
+status.csv,141,141,0,0
+driver_standings.csv,35741,110,35631,0
+constructor_standings.csv,13818,50,13768,0
+f1db-seasons-entrants-constructors.csv,1925,50,1875,0
+f1db-seasons-entrants-chassis.csv,2292,50,2242,0
+f1db-chassis.csv,1153,1153,0,0
+f1db-seasons-entrants-engines.csv,2027,50,1977,0
+f1db-engines.csv,424,424,0,3
+f1db-engine-manufacturers.csv,78,78,0,118

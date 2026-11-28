@@ -1,0 +1,4 @@
+__pycache__/
+backup/
+logs/task_scheduler_output.log
+.streamlit/secrets.toml

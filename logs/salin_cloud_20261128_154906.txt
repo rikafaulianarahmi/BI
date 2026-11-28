@@ -1,0 +1,30 @@
+Waktu      : 2026-11-28 15:48:03
+Server     : ep-shy-bird-beljzclh.c-9.us-east-2.aws.neon.tech / database neondb (SSL wajib)
+PostgreSQL : online 18, lokal 18
+
+[1/4] Mengambil data dari PostgreSQL lokal (pg_dump, 5 tabel)...
+[2/4] Memuat data ke server online (satu transaksi: berhasil semua atau batal semua)...
+[3/4] Membuat role dashboard_reader (hanya baca) dan hak aksesnya...
+[4/4] Pemeriksaan hasil
+
+a) Jumlah baris (lokal vs online, dibaca sebagai dashboard_reader):
+   mart.mart_poin_tim           lokal     50   online     50   SAMA
+   mart.mart_poin_pembalap      lokal    110   online    110   SAMA
+   mart.mart_hasil_balapan      lokal   2278   online   2278   SAMA
+   mart.mart_kecepatan_mobil    lokal     50   online     50   SAMA
+   meta.etl_run_log             lokal      3   online      3   SAMA
+
+b) Uji hak akses dashboard_reader di server online (RBAC):
+   Membaca data mart          harapan BOLEH    hasil BOLEH    SESUAI
+   Menghapus data mart        harapan DITOLAK  hasil DITOLAK  SESUAI
+   Membuat tabel di mart      harapan DITOLAK  hasil DITOLAK  SESUAI
+   Membuat tabel di public    harapan DITOLAK  hasil DITOLAK  SESUAI
+
+c) Isi data yang dibaca dashboard (lokal lewat psql vs online lewat psycopg, sel per sel):
+   tim          50 baris x 10 kolom   IDENTIK (nilai dan tipe data)
+   pembalap    110 baris x 11 kolom   IDENTIK (nilai dan tipe data)
+   hasil      2278 baris x 27 kolom   IDENTIK (nilai dan tipe data)
+   mobil        50 baris x 14 kolom   IDENTIK (nilai dan tipe data)
+   riwayat       3 baris x  2 kolom   IDENTIK (nilai dan tipe data)
+
+HASIL: SEMUA PEMERIKSAAN LULUS

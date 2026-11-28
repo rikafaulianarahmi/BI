@@ -1,0 +1,22 @@
+[client]
+toolbarMode = "minimal"
+
+[theme]
+base = "light"
+primaryColor = "#E10600"
+backgroundColor = "#F4F4F6"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#15151E"
+borderColor = "#E2E2E7"
+baseRadius = "6px"
+
+[theme.sidebar]
+backgroundColor = "#15151E"
+secondaryBackgroundColor = "#26262F"
+textColor = "#FFFFFF"
+# merah lebih terang khusus panel gelap: kontras 5,5:1 terhadap #15151E (merah #E10600 hanya 3,7:1)
+primaryColor = "#FF4D45"
+borderColor = "#3A3A45"
+
+[browser]
+gatherUsageStats = false

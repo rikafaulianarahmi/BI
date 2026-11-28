@@ -1,0 +1,19 @@
+Uji RBAC database mypit_dw - 2026-11-18 22:05:34
+Role              | Aksi                                                 | Rancangan | Hasil     | Status
+---------------------------------------------------------------------------------------------------------
+etl_engineer      | Membaca staging                                      | BOLEH     | BERHASIL  | SESUAI
+etl_engineer      | Mengubah data dw (dibatalkan)                        | BOLEH     | BERHASIL  | SESUAI
+data_analyst      | Membaca data warehouse (dw)                          | BOLEH     | BERHASIL  | SESUAI
+data_analyst      | Membaca data mart                                    | BOLEH     | BERHASIL  | SESUAI
+data_analyst      | Membaca metadata (hasil uji)                         | BOLEH     | BERHASIL  | SESUAI
+data_analyst      | Membaca staging                                      | DITOLAK   | DITOLAK   | SESUAI
+data_analyst      | Mengubah data dw                                     | DITOLAK   | DITOLAK   | SESUAI
+data_analyst      | Membuat tabel baru di dw                             | DITOLAK   | DITOLAK   | SESUAI
+dashboard_reader  | Membaca data mart                                    | BOLEH     | BERHASIL  | SESUAI
+dashboard_reader  | Membaca riwayat eksekusi (data terakhir diperbarui)  | BOLEH     | BERHASIL  | SESUAI
+dashboard_reader  | Membaca data warehouse (dw)                          | DITOLAK   | DITOLAK   | SESUAI
+dashboard_reader  | Membaca staging                                      | DITOLAK   | DITOLAK   | SESUAI
+dashboard_reader  | Membaca hasil uji (meta.etl_validasi_log)            | DITOLAK   | DITOLAK   | SESUAI
+dashboard_reader  | Menghapus data mart                                  | DITOLAK   | DITOLAK   | SESUAI
+---------------------------------------------------------------------------------------------------------
+KESIMPULAN: SEMUA hak akses sesuai rancangan (14/14)

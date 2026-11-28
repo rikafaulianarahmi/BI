@@ -1,0 +1,115 @@
+﻿raceId,Tahun,Putaran,NamaBalapan,Tanggal,NamaSirkuit,Lokasi,Negara
+1053,2021,2,Emilia Romagna Grand Prix,2021-04-18,Autodromo Enzo e Dino Ferrari,Imola,Italy
+1074,2022,1,Bahrain Grand Prix,2022-03-20,Bahrain International Circuit,Sakhir,Bahrain
+1052,2021,1,Bahrain Grand Prix,2021-03-28,Bahrain International Circuit,Sakhir,Bahrain
+1051,2021,20,Qatar Grand Prix,2021-11-21,Losail International Circuit,Al Daayen,Qatar
+1054,2021,3,Portuguese Grand Prix,2021-05-02,Autódromo Internacional do Algarve,Portimão,Portugal
+1055,2021,4,Spanish Grand Prix,2021-05-09,Circuit de Barcelona-Catalunya,Montmeló,Spain
+1056,2021,5,Monaco Grand Prix,2021-05-23,Circuit de Monaco,Monte-Carlo,Monaco
+1057,2021,6,Azerbaijan Grand Prix,2021-06-06,Baku City Circuit,Baku,Azerbaijan
+1058,2021,8,Styrian Grand Prix,2021-06-27,Red Bull Ring,Spielberg,Austria
+1059,2021,7,French Grand Prix,2021-06-20,Circuit Paul Ricard,Le Castellet,France
+1060,2021,9,Austrian Grand Prix,2021-07-04,Red Bull Ring,Spielberg,Austria
+1061,2021,10,British Grand Prix,2021-07-18,Silverstone Circuit,Silverstone,United Kingdom
+1062,2021,11,Hungarian Grand Prix,2021-08-01,Hungaroring,Budapest,Hungary
+1063,2021,12,Belgian Grand Prix,2021-08-29,Circuit de Spa-Francorchamps,Spa,Belgium
+1064,2021,13,Dutch Grand Prix,2021-09-05,Circuit Park Zandvoort,Zandvoort,Netherlands
+1065,2021,14,Italian Grand Prix,2021-09-12,Autodromo Nazionale di Monza,Monza,Italy
+1066,2021,15,Russian Grand Prix,2021-09-26,Sochi Autodrom,Sochi,Russia
+1067,2021,16,Turkish Grand Prix,2021-10-10,Istanbul Park,Istanbul,Turkey
+1069,2021,17,United States Grand Prix,2021-10-24,Circuit of the Americas,Austin,United States
+1070,2021,18,Mexico City Grand Prix,2021-11-07,Autódromo Hermanos Rodríguez,Mexico City,Mexico
+1071,2021,19,São Paulo Grand Prix,2021-11-14,Autódromo José Carlos Pace,São Paulo,Brazil
+1072,2021,21,Saudi Arabian Grand Prix,2021-12-05,Jeddah Corniche Circuit,Jeddah,Saudi Arabia
+1073,2021,22,Abu Dhabi Grand Prix,2021-12-12,Yas Marina Circuit,Abu Dhabi,United Arab Emirates
+1075,2022,2,Saudi Arabian Grand Prix,2022-03-27,Jeddah Corniche Circuit,Jeddah,Saudi Arabia
+1076,2022,3,Australian Grand Prix,2022-04-10,Albert Park Grand Prix Circuit,Melbourne,Australia
+1077,2022,4,Emilia Romagna Grand Prix,2022-04-24,Autodromo Enzo e Dino Ferrari,Imola,Italy
+1078,2022,5,Miami Grand Prix,2022-05-08,Miami International Autodrome,Miami,United States
+1079,2022,6,Spanish Grand Prix,2022-05-22,Circuit de Barcelona-Catalunya,Montmeló,Spain
+1080,2022,7,Monaco Grand Prix,2022-05-29,Circuit de Monaco,Monte-Carlo,Monaco
+1081,2022,8,Azerbaijan Grand Prix,2022-06-12,Baku City Circuit,Baku,Azerbaijan
+1082,2022,9,Canadian Grand Prix,2022-06-19,Circuit Gilles Villeneuve,Montreal,Canada
+1083,2022,10,British Grand Prix,2022-07-03,Silverstone Circuit,Silverstone,United Kingdom
+1084,2022,11,Austrian Grand Prix,2022-07-10,Red Bull Ring,Spielberg,Austria
+1085,2022,12,French Grand Prix,2022-07-24,Circuit Paul Ricard,Le Castellet,France
+1086,2022,13,Hungarian Grand Prix,2022-07-31,Hungaroring,Budapest,Hungary
+1087,2022,14,Belgian Grand Prix,2022-08-28,Circuit de Spa-Francorchamps,Spa,Belgium
+1088,2022,15,Dutch Grand Prix,2022-09-04,Circuit Park Zandvoort,Zandvoort,Netherlands
+1089,2022,16,Italian Grand Prix,2022-09-11,Autodromo Nazionale di Monza,Monza,Italy
+1091,2022,17,Singapore Grand Prix,2022-10-02,Marina Bay Street Circuit,Marina Bay,Singapore
+1092,2022,18,Japanese Grand Prix,2022-10-09,Suzuka Circuit,Suzuka,Japan
+1093,2022,19,United States Grand Prix,2022-10-23,Circuit of the Americas,Austin,United States
+1094,2022,20,Mexico City Grand Prix,2022-10-30,Autódromo Hermanos Rodríguez,Mexico City,Mexico
+1095,2022,21,São Paulo Grand Prix,2022-11-13,Autódromo José Carlos Pace,São Paulo,Brazil
+1096,2022,22,Abu Dhabi Grand Prix,2022-11-20,Yas Marina Circuit,Abu Dhabi,United Arab Emirates
+1098,2023,1,Bahrain Grand Prix,2023-03-05,Bahrain International Circuit,Sakhir,Bahrain
+1099,2023,2,Saudi Arabian Grand Prix,2023-03-19,Jeddah Corniche Circuit,Jeddah,Saudi Arabia
+1100,2023,3,Australian Grand Prix,2023-04-02,Albert Park Grand Prix Circuit,Melbourne,Australia
+1101,2023,4,Azerbaijan Grand Prix,2023-04-30,Baku City Circuit,Baku,Azerbaijan
+1102,2023,5,Miami Grand Prix,2023-05-07,Miami International Autodrome,Miami,United States
+1104,2023,6,Monaco Grand Prix,2023-05-28,Circuit de Monaco,Monte-Carlo,Monaco
+1105,2023,7,Spanish Grand Prix,2023-06-04,Circuit de Barcelona-Catalunya,Montmeló,Spain
+1106,2023,8,Canadian Grand Prix,2023-06-18,Circuit Gilles Villeneuve,Montreal,Canada
+1107,2023,9,Austrian Grand Prix,2023-07-02,Red Bull Ring,Spielberg,Austria
+1108,2023,10,British Grand Prix,2023-07-09,Silverstone Circuit,Silverstone,United Kingdom
+1109,2023,11,Hungarian Grand Prix,2023-07-23,Hungaroring,Budapest,Hungary
+1110,2023,12,Belgian Grand Prix,2023-07-30,Circuit de Spa-Francorchamps,Spa,Belgium
+1111,2023,13,Dutch Grand Prix,2023-08-27,Circuit Park Zandvoort,Zandvoort,Netherlands
+1112,2023,14,Italian Grand Prix,2023-09-03,Autodromo Nazionale di Monza,Monza,Italy
+1113,2023,15,Singapore Grand Prix,2023-09-17,Marina Bay Street Circuit,Marina Bay,Singapore
+1114,2023,16,Japanese Grand Prix,2023-09-24,Suzuka Circuit,Suzuka,Japan
+1115,2023,17,Qatar Grand Prix,2023-10-08,Losail International Circuit,Al Daayen,Qatar
+1116,2023,18,United States Grand Prix,2023-10-22,Circuit of the Americas,Austin,United States
+1117,2023,19,Mexico City Grand Prix,2023-10-29,Autódromo Hermanos Rodríguez,Mexico City,Mexico
+1118,2023,20,São Paulo Grand Prix,2023-11-05,Autódromo José Carlos Pace,São Paulo,Brazil
+1119,2023,21,Las Vegas Grand Prix,2023-11-19,Las Vegas Strip Street Circuit,Las Vegas,United States
+1120,2023,22,Abu Dhabi Grand Prix,2023-11-26,Yas Marina Circuit,Abu Dhabi,United Arab Emirates
+1121,2024,1,Bahrain Grand Prix,2024-03-02,Bahrain International Circuit,Sakhir,Bahrain
+1122,2024,2,Saudi Arabian Grand Prix,2024-03-09,Jeddah Corniche Circuit,Jeddah,Saudi Arabia
+1123,2024,3,Australian Grand Prix,2024-03-24,Albert Park Grand Prix Circuit,Melbourne,Australia
+1124,2024,4,Japanese Grand Prix,2024-04-07,Suzuka Circuit,Suzuka,Japan
+1125,2024,5,Chinese Grand Prix,2024-04-21,Shanghai International Circuit,Shanghai,China
+1126,2024,6,Miami Grand Prix,2024-05-05,Miami International Autodrome,Miami,United States
+1127,2024,7,Emilia Romagna Grand Prix,2024-05-19,Autodromo Enzo e Dino Ferrari,Imola,Italy
+1128,2024,8,Monaco Grand Prix,2024-05-26,Circuit de Monaco,Monte-Carlo,Monaco
+1129,2024,9,Canadian Grand Prix,2024-06-09,Circuit Gilles Villeneuve,Montreal,Canada
+1130,2024,10,Spanish Grand Prix,2024-06-23,Circuit de Barcelona-Catalunya,Montmeló,Spain
+1131,2024,11,Austrian Grand Prix,2024-06-30,Red Bull Ring,Spielberg,Austria
+1132,2024,12,British Grand Prix,2024-07-07,Silverstone Circuit,Silverstone,United Kingdom
+1133,2024,13,Hungarian Grand Prix,2024-07-21,Hungaroring,Budapest,Hungary
+1134,2024,14,Belgian Grand Prix,2024-07-28,Circuit de Spa-Francorchamps,Spa,Belgium
+1135,2024,15,Dutch Grand Prix,2024-08-25,Circuit Park Zandvoort,Zandvoort,Netherlands
+1136,2024,16,Italian Grand Prix,2024-09-01,Autodromo Nazionale di Monza,Monza,Italy
+1137,2024,17,Azerbaijan Grand Prix,2024-09-15,Baku City Circuit,Baku,Azerbaijan
+1138,2024,18,Singapore Grand Prix,2024-09-22,Marina Bay Street Circuit,Marina Bay,Singapore
+1139,2024,19,United States Grand Prix,2024-10-20,Circuit of the Americas,Austin,United States
+1140,2024,20,Mexico City Grand Prix,2024-10-27,Autódromo Hermanos Rodríguez,Mexico City,Mexico
+1141,2024,21,São Paulo Grand Prix,2024-11-03,Autódromo José Carlos Pace,São Paulo,Brazil
+1142,2024,22,Las Vegas Grand Prix,2024-11-23,Las Vegas Strip Street Circuit,Las Vegas,United States
+1143,2024,23,Qatar Grand Prix,2024-12-01,Losail International Circuit,Al Daayen,Qatar
+1144,2024,24,Abu Dhabi Grand Prix,2024-12-08,Yas Marina Circuit,Abu Dhabi,United Arab Emirates
+1145,2025,1,Australian Grand Prix,2025-03-16,Albert Park Grand Prix Circuit,Melbourne,Australia
+1146,2025,2,Chinese Grand Prix,2025-03-23,Shanghai International Circuit,Shanghai,China
+1147,2025,3,Japanese Grand Prix,2025-04-06,Suzuka Circuit,Suzuka,Japan
+1148,2025,4,Bahrain Grand Prix,2025-04-13,Bahrain International Circuit,Sakhir,Bahrain
+1149,2025,5,Saudi Arabian Grand Prix,2025-04-20,Jeddah Corniche Circuit,Jeddah,Saudi Arabia
+1150,2025,6,Miami Grand Prix,2025-05-04,Miami International Autodrome,Miami,United States
+1151,2025,7,Emilia Romagna Grand Prix,2025-05-18,Autodromo Enzo e Dino Ferrari,Imola,Italy
+1152,2025,8,Monaco Grand Prix,2025-05-25,Circuit de Monaco,Monte-Carlo,Monaco
+1153,2025,9,Spanish Grand Prix,2025-06-01,Circuit de Barcelona-Catalunya,Montmeló,Spain
+1154,2025,10,Canadian Grand Prix,2025-06-15,Circuit Gilles Villeneuve,Montreal,Canada
+1155,2025,11,Austrian Grand Prix,2025-06-29,Red Bull Ring,Spielberg,Austria
+1156,2025,12,British Grand Prix,2025-07-06,Silverstone Circuit,Silverstone,United Kingdom
+1157,2025,13,Belgian Grand Prix,2025-07-27,Circuit de Spa-Francorchamps,Spa,Belgium
+1158,2025,14,Hungarian Grand Prix,2025-08-03,Hungaroring,Budapest,Hungary
+1159,2025,15,Dutch Grand Prix,2025-08-31,Circuit Park Zandvoort,Zandvoort,Netherlands
+1160,2025,16,Italian Grand Prix,2025-09-07,Autodromo Nazionale di Monza,Monza,Italy
+1161,2025,17,Azerbaijan Grand Prix,2025-09-21,Baku City Circuit,Baku,Azerbaijan
+1162,2025,18,Singapore Grand Prix,2025-10-05,Marina Bay Street Circuit,Marina Bay,Singapore
+1163,2025,19,United States Grand Prix,2025-10-19,Circuit of the Americas,Austin,United States
+1164,2025,20,Mexico City Grand Prix,2025-10-26,Autódromo Hermanos Rodríguez,Mexico City,Mexico
+1165,2025,21,São Paulo Grand Prix,2025-11-09,Autódromo José Carlos Pace,São Paulo,Brazil
+1166,2025,22,Las Vegas Grand Prix,2025-11-23,Las Vegas Strip Street Circuit,Las Vegas,United States
+1167,2025,23,Qatar Grand Prix,2025-11-30,Losail International Circuit,Al Daayen,Qatar
+1168,2025,24,Abu Dhabi Grand Prix,2025-12-07,Yas Marina Circuit,Abu Dhabi,United Arab Emirates

@@ -1,0 +1,51 @@
+﻿statusId,Status,KategoriStatus
+1,Finished,Finis
+2,Disqualified,Diskualifikasi
+3,Accident,Insiden
+4,Collision,Insiden
+5,Engine,Teknis
+6,Gearbox,Teknis
+9,Hydraulics,Teknis
+10,Electrical,Teknis
+11,+1 Lap,Finis
+12,+2 Laps,Finis
+13,+3 Laps,Finis
+16,+6 Laps,Finis
+17,+7 Laps,Finis
+20,Spun off,Insiden
+21,Radiator,Teknis
+22,Suspension,Teknis
+23,Brakes,Teknis
+24,Differential,Teknis
+25,Overheating,Teknis
+26,Mechanical,Teknis
+29,Puncture,Lainnya
+30,Driveshaft,Teknis
+31,Retired,Lainnya
+32,Fuel pressure,Teknis
+33,Front wing,Teknis
+34,Water pressure,Teknis
+37,Throttle,Teknis
+38,Steering,Teknis
+39,Technical,Teknis
+43,Exhaust,Teknis
+44,Oil leak,Teknis
+47,Water leak,Teknis
+48,Fuel pump,Teknis
+54,Withdrew,Lainnya
+61,Wheel nut,Teknis
+64,Handling,Teknis
+65,Rear wing,Teknis
+69,Fuel system,Teknis
+75,Power loss,Teknis
+76,Vibrations,Teknis
+92,Underweight,Diskualifikasi
+95,Fuel leak,Teknis
+101,Turbo,Teknis
+103,Water pump,Teknis
+130,Collision damage,Insiden
+131,Power Unit,Teknis
+137,Damage,Insiden
+139,Illness,Lainnya
+140,Undertray,Teknis
+141,Cooling system,Teknis

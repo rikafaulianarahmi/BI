@@ -1,0 +1,51 @@
+﻿carId,Tahun,NamaTim,Chassis
+1,2021,Alfa Romeo,C41
+2,2021,AlphaTauri,AT02
+3,2021,Alpine F1 Team,A521
+4,2021,Aston Martin,AMR21
+5,2021,Ferrari,SF21
+6,2021,Haas F1 Team,VF-21
+7,2021,McLaren,MCL35M
+8,2021,Mercedes,F1 W12
+9,2021,Red Bull,RB16B
+10,2021,Williams,FW43B
+11,2022,Alfa Romeo,C42
+12,2022,AlphaTauri,AT03
+13,2022,Alpine F1 Team,A522
+14,2022,Aston Martin,AMR22
+15,2022,Ferrari,F1-75
+16,2022,Haas F1 Team,VF-22
+17,2022,McLaren,MCL36
+18,2022,Mercedes,F1 W13
+19,2022,Red Bull,RB18
+20,2022,Williams,FW44
+21,2023,Alfa Romeo,C43
+22,2023,AlphaTauri,AT04
+23,2023,Alpine F1 Team,A523
+24,2023,Aston Martin,AMR23
+25,2023,Ferrari,SF-23
+26,2023,Haas F1 Team,VF-23
+27,2023,McLaren,MCL60
+28,2023,Mercedes,F1 W14
+29,2023,Red Bull,RB19
+30,2023,Williams,FW45
+31,2024,Alpine F1 Team,A524
+32,2024,Aston Martin,AMR24
+33,2024,Ferrari,SF-24
+34,2024,Haas F1 Team,VF-24
+35,2024,McLaren,MCL38
+36,2024,Mercedes,F1 W15
+37,2024,RB F1 Team,VCARB 01
+38,2024,Red Bull,RB20
+39,2024,Sauber,C44
+40,2024,Williams,FW46
+41,2025,Alpine F1 Team,A525
+42,2025,Aston Martin,AMR25
+43,2025,Ferrari,SF-25
+44,2025,Haas F1 Team,VF-25
+45,2025,McLaren,MCL39
+46,2025,Mercedes,F1 W16
+47,2025,RB F1 Team,VCARB 02
+48,2025,Red Bull,RB21
+49,2025,Sauber,C45
+50,2025,Williams,FW47

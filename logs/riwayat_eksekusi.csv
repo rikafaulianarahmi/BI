@@ -1,0 +1,4 @@
+﻿run_id,mulai,selesai,durasi_detik,status,tahap_gagal,jenis_error,pesan,percobaan_backup,percobaan_etl,file_backup,uji_lolos,file_log
+20261118_215929,2026-11-18T21:59:29,2026-11-18T21:59:35,6.52,SUKSES,,,,1,1,(belum ada database),17/17,etl_20261118_215929.log
+20261118_220147,2026-11-18T22:01:47,2026-11-18T22:01:53,6.39,SUKSES,,,,1,1,mypit_dw_20261118_220147.dump,17/17,etl_20261118_220147.log
+20261118_220924,2026-11-18T22:09:24,2026-11-18T22:09:31,6.83,SUKSES,,,,1,1,mypit_dw_20261118_220924.dump,17/17,etl_20261118_220924.log
