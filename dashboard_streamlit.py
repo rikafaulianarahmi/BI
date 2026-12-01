@@ -235,6 +235,21 @@ def penyebab(kategori):
     return {"Teknis": "Mobil rusak", "Insiden": "Insiden"}.get(kategori, "Lainnya")
 
 
+ARTI_PENYEBAB = {
+    "Mobil rusak": "masalah teknis mobil: mesin, girboks, rem, hidrolik, dan sejenisnya",
+    "Insiden": "tabrakan, kecelakaan, atau tergelincir keluar lintasan",
+    "Lainnya": "mundur tanpa rincian, mengundurkan diri, didiskualifikasi, pembalap sakit, bobot mobil kurang, ban bocor",
+}
+
+
+def keterangan_penyebab():
+    """Arti tiga kelompok penyebab tidak finis, ditampilkan di dekat grafik (pengguna bertanya arti 'Lainnya')."""
+    warna = {"Mobil rusak": MERAH, "Insiden": HITAM, "Lainnya": KONTEKS}
+    isi = "".join(f'<span class="ke"><i style="background:{warna[k]}"></i><b>{k}</b> = {escape(v)}</span>'
+                  for k, v in ARTI_PENYEBAB.items())
+    st.markdown(f'<div class="mp-keterangan">{isi}</div>', unsafe_allow_html=True)
+
+
 def komposisi_tidak_finis(hasil, per):
     total = hasil.groupby(per).size().rename("n")
     td = hasil[hasil["TidakDiklasifikasikan"] == 1].copy()
@@ -242,6 +257,7 @@ def komposisi_tidak_finis(hasil, per):
     k = td.groupby([per, "Penyebab"]).size().rename("jumlah").reset_index().merge(total, on=per)
     k["persen"] = k["jumlah"] / k["n"] * 100
     k["Urutan"] = k["Penyebab"].map({"Mobil rusak": 0, "Insiden": 1, "Lainnya": 2})
+    k["Arti"] = k["Penyebab"].map(ARTI_PENYEBAB)
     k["PersenTeks"] = k["persen"].map(lambda v: f"{v:.1f}".replace(".", ",") + "%")
     return k
 
@@ -759,7 +775,7 @@ def grafik_tidak_finis_musim(hasil):
         color=alt.Color("Penyebab:N", scale=WARNA_PENYEBAB, title=None),
         opacity=alt.condition(legenda, alt.value(1), alt.value(0.2)),
         order=alt.Order("Urutan:Q"),
-        tooltip=[alt.Tooltip("Tahun:O", title="Musim"), alt.Tooltip("Penyebab:N"),
+        tooltip=[alt.Tooltip("Tahun:O", title="Musim"), alt.Tooltip("Penyebab:N"), alt.Tooltip("Arti:N", title="Artinya"),
                  alt.Tooltip("PersenTeks:N", title="% hasil balapan"), alt.Tooltip("jumlah:Q", title="Jumlah")],
     ).add_params(legenda)
 
@@ -815,7 +831,8 @@ def halaman_ringkasan():
         kartu(k2, "2.2", "Tidak finis karena mobil rusak", persen(teknis), "dari semua hasil balapan",
               "Persentase hasil balapan yang tidak finis karena masalah teknis mobil (mesin, rem, girboks, dll.). "
               "Ini penyebab yang paling bisa diperbaiki tim.", sorot=True, banding=b.persen(teknis, tk_lalu))
-        catatan('Tinggi batang = persentase tidak finis. <b>Klik nama penyebab</b> pada legenda untuk menonjolkannya.')
+        catatan('Tinggi batang = persentase tidak finis. <b>Lainnya</b> = mundur, didiskualifikasi, dan sejenisnya. '
+                '<b>Klik nama penyebab</b> pada legenda untuk menonjolkannya.')
         tampilkan(grafik_tidak_finis_musim(hasil), 300)
         sumber("mart.mart_hasil_balapan")
         kotak_insight(ins.insight_keandalan(hasil), ringkas=True)
@@ -988,6 +1005,7 @@ def halaman_keandalan():
           "Persentase hasil balapan yang tidak finis karena insiden di lintasan (tabrakan, kecelakaan, dan sejenisnya), "
           "bukan karena kerusakan mobil.", banding=b.persen(insiden, ins_lalu, catatan=nama_lalu))
     kotak_insight(ins.insight_keandalan(hasil_semua, ctx["tim"]))
+    keterangan_penyebab()
 
     c1, c2 = st.columns(2, gap="large")
     with c1:
@@ -997,6 +1015,7 @@ def halaman_keandalan():
         p = td.groupby(["Status", "KategoriStatus"]).size().rename("Jumlah").reset_index()
         p = p.sort_values("Jumlah", ascending=False).head(10)
         p["Penyebab"] = p["KategoriStatus"].map(penyebab)
+        p["Arti"] = p["Penyebab"].map(ARTI_PENYEBAB)
         p["Nama"] = p["Status"].map(status_id)                      # contoh: "Tabrakan (Collision)" untuk tooltip
         p["Label"] = p["Status"].map(lambda x: STATUS_ID.get(x, x))  # label sumbu lebih pendek agar legenda tidak terpotong
         legenda = alt.selection_point(name="legenda_penyebab", fields=["Penyebab"], bind="legend")
@@ -1006,6 +1025,7 @@ def halaman_keandalan():
             color=alt.Color("Penyebab:N", scale=WARNA_PENYEBAB, title=None),
             opacity=alt.condition(legenda, alt.value(1), alt.value(0.2)),
             tooltip=[alt.Tooltip("Nama:N", title="Penyebab"), alt.Tooltip("Penyebab:N", title="Jenis"),
+                     alt.Tooltip("Arti:N", title="Artinya"),
                      "Jumlah:Q"]).add_params(legenda),
             max(360, 34 * len(p)))
         sumber("mart.mart_hasil_balapan", "kolom Status dan KategoriStatus, hanya TidakDiklasifikasikan = 1")
@@ -1041,7 +1061,7 @@ def halaman_keandalan():
             color=alt.Color("Penyebab:N", scale=WARNA_PENYEBAB, title=None),
             stroke=tepi,
             order=alt.Order("Urutan:Q"),
-            tooltip=[alt.Tooltip("NamaTim:N", title="Tim"), "Penyebab:N",
+            tooltip=[alt.Tooltip("NamaTim:N", title="Tim"), "Penyebab:N", alt.Tooltip("Arti:N", title="Artinya"),
                      alt.Tooltip("PersenTeks:N", title="% hasil balapan"), alt.Tooltip("jumlah:Q", title="Jumlah")],
         ).add_params(hover, param_klik("NamaTim")), max(360, 34 * len(urut)), key="k_tim",
             pilih=klik_tim("k_tim", "NamaTim"))
@@ -1221,7 +1241,7 @@ PANDUAN = """
 - **Tidak finis**: hasil yang **tidak diklasifikasikan** di hasil resmi, karena mobil berhenti sebelum menempuh jarak minimum.
 - **Mobil rusak (teknis)**: tidak finis karena masalah mesin, girboks, rem, hidrolik, dan sejenisnya.
 - **Insiden**: tidak finis karena tabrakan atau kecelakaan.
-- **Lainnya**: penyebab lain, misalnya mundur atau didiskualifikasi.
+- **Lainnya**: penyebab selain mobil rusak dan insiden: mundur tanpa rincian, mengundurkan diri, didiskualifikasi, pembalap sakit, bobot mobil kurang, atau ban bocor.
 - **Kualifikasi**: sesi menentukan urutan start berdasarkan waktu satu lap tercepat.
 - **Pole**: waktu tercepat di kualifikasi.
 - **Selisih ke waktu tercepat** (istilah F1: *gap ke pole*): selisih waktu kualifikasi terbaik sebuah mobil terhadap waktu tercepat, dalam persen. Makin kecil = makin cepat.
@@ -1298,7 +1318,7 @@ def main():
 
     # Ikon terpisah dipakai saat panel kiri ditutup: logo utama berhuruf putih sehingga tidak terbaca di latar terang.
     st.logo(str(FOLDER / "assets" / "logo_mypit.svg"), size="large",
-            icon_image=str(FOLDER / "assets" / "logo_mypit_ikon.svg"))
+            icon_image=str(FOLDER / "assets" / "logo_mypit_terang.svg"))   # panel kiri ditutup: tulisan MyPit utuh
     nav = st.navigation({"Halaman": [HALAMAN_RINGKASAN, HALAMAN_TREN, HALAMAN_KEANDALAN, HALAMAN_KECEPATAN,
                                      HALAMAN_DETAIL]})
 
