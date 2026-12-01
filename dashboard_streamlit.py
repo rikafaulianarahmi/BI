@@ -373,7 +373,8 @@ def avatar(jenis, nama, ukuran=44):
 
 
 def lajur_musim(data, terpilih):
-    """Satu kartu per musim: tim dan pembalap juara. Bingkai merah menandai musim yang sedang dipilih di panel kiri."""
+    """Satu kartu per musim: tim dan pembalap juara. Bingkai merah menandai musim yang sedang ditampilkan; bila
+    Semua dipilih, semua kartu berbingkai merah (perbaikan M03: status filter tetap terlihat)."""
     semua = sorted(data["tim"]["Tahun"].unique().tolist())
     kartu_musim = []
     for y in semua:
@@ -382,7 +383,7 @@ def lajur_musim(data, terpilih):
         if jt.empty or jp.empty:
             continue
         jt, jp = jt.iloc[0], jp.iloc[0]
-        aktif = " aktif" if len(terpilih) < len(semua) and y in terpilih else ""
+        aktif = " aktif" if y in terpilih else ""
         kartu_musim.append(
             f'<div class="mp-musim{aktif}">'
             f'<div class="th">{ikon_svg("trofi", 17)}{y}</div>'
@@ -797,7 +798,8 @@ def halaman_ringkasan():
         kotak_insight(ins.insight_kecepatan(mobil), ringkas=True)
 
     judul_grup("Konteks: juara tiap musim",
-               "Tim dan pembalap dengan poin terbanyak di tiap musim. Bingkai merah = musim yang dipilih di panel kiri.",
+               "Tim dan pembalap dengan poin terbanyak di tiap musim. Bingkai merah = musim yang sedang ditampilkan "
+               "(semua musim berbingkai merah bila Semua dipilih).",
                ikon="trofi")
     lajur_musim(ctx["data"], ctx["tahun"])
     sumber("mart.mart_poin_tim, mart.mart_poin_pembalap", "kolom PeringkatTim dan PeringkatPembalap = 1")
@@ -1144,7 +1146,7 @@ PANDUAN = """
 - **Insight dan rekomendasi**: kalimat otomatis dari angka yang sedang tampil, berpola *apa yang terjadi → mengapa → dampak → rekomendasi*. *Mengapa* dan *dampak* dibuka dengan klik **Lihat alasan dan dampaknya**. Kalimat ikut berubah bila filter diubah.
 - **Sumber** di bawah grafik = tabel data mart asal angka. **Unduh data (CSV)** menyimpan data yang sedang tampil.
 - **Tombol pilihan di atas grafik** (misalnya *Total poin / Peringkat tim*) mengganti tampilan grafik tanpa mengubah filter.
-- **Juara tiap musim** (Ringkasan): bingkai merah menandai musim yang sedang dipilih.
+- **Juara tiap musim** (Ringkasan): bingkai merah menandai musim yang sedang ditampilkan; bila *Semua* dipilih, semua musim berbingkai merah.
 - **Perebutan juara** (Tren poin, tab kedua): pilih musim dan jumlah pembalap; klik legenda untuk menonjolkan satu pembalap.
 - **Bandingkan dengan tim lain** (Detail tim): pilih tim pembanding untuk melihat enam ukuran berdampingan.
 - **Warna**: merah hanya untuk hal yang perlu diperhatikan (tim yang disorot, tim teratas, mobil rusak); hitam = data utama; abu-abu = data lain sebagai pembanding.
