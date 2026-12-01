@@ -43,7 +43,7 @@ Label yang dipakai tugas Set B tidak diubah: "Tampilkan semua musim dan tim", na
 | P8 | Baris sumber menampilkan nama yang mudah dibaca ("Sumber data: Poin tim per musim"); nama tabel data mart dan kolom muncul saat kursor diarahkan ke ikon ⓘ, sehingga angka tetap dapat ditelusuri | SUS R05 |
 | P9 | Tim yang disorot tampil sebagai lencana merah di kepala halaman (sebelumnya teks kecil) | SUS R13 |
 | P10 | Grafik di Ringkasan diperbesar (tinggi 260 → 300 px) | SUS R05 |
-| P11 | Petunjuk penggunaan singkat di bawah kepala Ringkasan | SUS R08, R19 |
+| P11 | Petunjuk penggunaan singkat di bawah kepala Ringkasan (dihapus lagi di tahap 6 atas permintaan peneliti; petunjuk penggunaan tetap tersedia di jendela Panduan dan istilah) | SUS R08, R19 |
 | P12 | Logo ikon saat panel kiri ditutup tidak lagi terpotong | Catatan peneliti |
 
 Sudah ditangani di tahap 1: filter musim satu klik (R10), kotak Pilih tim di halaman Detail tim (R18), istilah peringkat tanpa P1/P2 (R01, R02), ukuran teks kecil (R05).
@@ -80,3 +80,17 @@ Warna data tidak berubah (merah = sorotan, hitam = data utama, abu-abu = pemband
 | D10 | Tabel peringkat kecepatan vs poin dan tabel pembalap di Detail tim: lebar kolom tetap agar semua kolom muat tanpa gulir ke samping |
 
 Pengujian otomatis lewat browser (lebar 1280, 1366, 1440, 1920; musim Semua dan 2023; kelima halaman): tidak ada grafik yang keluar dari kartunya, tidak ada elemen yang melewati lebar halaman, tidak ada isi kartu KPI yang meluap, tidak ada tabel yang bergulir ke samping, tidak ada error Python; kartu KPI, kartu insight, dan grafik pada satu baris memiliki posisi atas yang sama.
+
+
+## Tahap 6 (1 Des 2026) — tata letak lebih lega dan polesan lanjutan (permintaan peneliti; acuan gaya: dashboard contoh yang diberikan peneliti)
+
+| No | Perubahan |
+|----|-----------|
+| D11 | Kotak "Cara memakai" di Ringkasan dihapus; petunjuk penggunaan tetap ada di jendela Panduan dan istilah |
+| D12 | Ringkasan disusun menjadi tiga pita (satu per analisis): dua kartu KPI di kiri setinggi kartu grafik yang lebar di kanan, lalu kartu insight selebar halaman. Grafik tren di Ringkasan kini juga menampilkan nama tim di ujung garis |
+| D13 | Halaman Tren poin, Keandalan, dan Kecepatan vs hasil: setiap grafik dan tabel memakai lebar penuh (bertumpuk), sehingga tidak terhimpit walau panel kiri terbuka; tabel peringkat memakai judul kolom lengkap |
+| D14 | Panel kiri lebih ramping (272 px) |
+| D15 | Bilah atas transparan, sehingga isi halaman bergulir sampai tepi atas layar tanpa terpotong |
+| D16 | Tulisan petunjuk "Arahkan kursor…" pada kartu insight dihapus |
+| D17 | Waktu "Data diperbarui" dan sumber data dipindah dari kepala setiap halaman ke bagian bawah panel kiri |
+| D18 | Kartu KPI pertama tiap analisis menjadi kartu utama (latar gelap bergradasi merah, angka putih) |

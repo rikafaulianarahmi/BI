@@ -169,14 +169,37 @@ st.markdown("""
 <style>
 /* Gradasi yang sama dipasang pada latar aplikasi DAN bilah atas, keduanya menempel pada layar (fixed),
    sehingga bilah atas menyatu dengan latar dan tidak tampak terpotong. */
-[data-testid="stApp"], [data-testid="stHeader"] {
+[data-testid="stApp"] {
   background:
     radial-gradient(1300px 620px at 100% -10%, rgba(225,6,0,.30), rgba(225,6,0,0) 60%),
     radial-gradient(1000px 480px at -10% 105%, rgba(225,6,0,.14), rgba(225,6,0,0) 60%),
     linear-gradient(165deg, #FFDCD9 0%, #FFF1F0 30%, #FFFFFF 58%, #FFF6F5 100%) !important;
   background-attachment: fixed !important;
 }
-[data-testid="stHeader"] {border-bottom: none; box-shadow: none;}
+/* Bilah atas transparan: isi halaman bergulir sampai ke tepi atas layar, tidak terpotong oleh bilah */
+[data-testid="stHeader"] {background: transparent !important; border-bottom: none; box-shadow: none;}
+/* Panel kiri lebih ramping agar area grafik lebih lega */
+section[data-testid="stSidebar"][aria-expanded="true"] {width:272px !important; min-width:272px !important; max-width:272px !important;}
+.mp-diperbarui {margin:18px 0 4px 0; padding:10px 12px; border-radius:10px; background:rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.10); color:#C9C9D0; font-size:12px; line-height:1.45;}
+.mp-diperbarui b {color:#FFFFFF; font-size:13px;}
+/* Kartu KPI utama (kartu pertama tiap analisis): latar gelap bergradasi merah, angka putih */
+.mp-kartu.hero, .mp-grid > .mp-kartu:first-child {border:none !important; color:#FFFFFF;
+  background: radial-gradient(260px 140px at 100% 0%, rgba(255,77,69,.35), rgba(255,77,69,0) 70%),
+              linear-gradient(135deg, #15151E 0%, #241417 58%, #7A0D08 100%) !important;
+  box-shadow: 0 10px 26px rgba(225,6,0,.22) !important;}
+.mp-kartu.hero .j, .mp-grid > .mp-kartu:first-child .j,
+.mp-kartu.hero .i, .mp-grid > .mp-kartu:first-child .i {color:#D6D6DB !important;}
+.mp-kartu.hero .n, .mp-grid > .mp-kartu:first-child .n {color:#FFFFFF !important;}
+.mp-kartu.hero .k, .mp-grid > .mp-kartu:first-child .k,
+.mp-kartu.hero .b, .mp-grid > .mp-kartu:first-child .b {color:#E6E6EA !important; border-top-color:rgba(255,255,255,.22) !important;}
+.mp-kartu.hero .mp-av, .mp-grid > .mp-kartu:first-child .mp-av {box-shadow:0 0 0 2px rgba(255,255,255,.85);}
+/* Ringkasan: tumpukan dua kartu KPI setinggi kartu grafik di sebelahnya */
+.mp-pita-kartu {display:grid; grid-template-rows:1fr 1fr; gap:12px; height:320px;}
+.mp-pita-kartu .mp-kartu {height:100%; min-height:0; display:flex; flex-direction:column; justify-content:center;}
+.mp-pita-kartu .mp-kartu .n {font-size:30px;}
+.mp-pita-kartu .mp-kartu .n.teks {font-size:22px;}
+.mp-catatan.pita {min-height:0; margin:8px 0 2px 0;}
 [data-testid="stSidebar"] {background: linear-gradient(180deg, #15151E 0%, #1A1A25 55%, #2B0F0E 100%);}
 [data-testid="stSidebarNavLink"][aria-current="page"] {box-shadow: inset 3px 0 0 #FF4D45;}
 .mp-header {background-color:#15151E !important;
@@ -199,7 +222,7 @@ st.markdown("""
   box-shadow: 0 1px 2px rgba(21,21,30,.05), 0 8px 22px rgba(21,21,30,.06);}
 /* Kartu insight bolak-balik (flip card): depan = insight, belakang = rekomendasi (permintaan peneliti; M02, SUS R01/R17/R19) */
 .mp-flip {perspective:1400px; height:212px; margin:14px 0 12px 0; outline:none; cursor:pointer;}
-.mp-flip.ringkas {height:224px; margin:4px 0 6px 0;}
+.mp-flip.ringkas {height:124px; margin:10px 0 30px 0;}
 .mp-flip .inner {position:relative; height:100%; transition:transform .7s cubic-bezier(.2,.75,.25,1); transform-style:preserve-3d;}
 .mp-flip:hover .inner, .mp-flip:focus .inner, .mp-flip:focus-within .inner {transform:rotateY(180deg);}
 .mp-flip .face {position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden; border-radius:16px;
@@ -438,13 +461,11 @@ class Banding:
 
 # ---------------------------------------------------------------- komponen tampilan
 def kepala(judul, ctx, tampil_tim=True, untuk=None):
-    sukses = ctx["data"]["riwayat"].loc[ctx["data"]["riwayat"]["status"] == "SUKSES", "selesai"]
-    diperbarui = sukses.max().strftime("%d-%m-%Y %H:%M") if len(sukses) else "-"
+    """Kepala halaman: judul, periode, sasaran pengguna. Waktu pembaruan data dan sumber ada di panel kiri."""
     # komentar SUS R13: tim yang disorot ditampilkan lebih besar dan menonjol (lencana merah di kepala halaman)
     fokus = (f'<span class="sorot">Tim disorot: {escape(ctx["tim"])}</span>' if tampil_tim and ctx["tim"] else "")
     st.markdown(f'<div class="mp-header"><div class="t">{judul}</div>'
-                f'<div class="s">{label_periode(ctx["tahun"])} &nbsp;·&nbsp; Data diperbarui {diperbarui}'
-                f' &nbsp;·&nbsp; Sumber: data mart MyPit (PostgreSQL)</div>'
+                f'<div class="s">{label_periode(ctx["tahun"])}</div>'
                 + (f'<span class="utk">Untuk: {escape(untuk)}</span>' if untuk else '') + fokus + '</div>',
                 unsafe_allow_html=True)
 
@@ -636,17 +657,15 @@ def html_insight(d, ringkas=False):
     # mengapa, dampak), sisi belakang = rekomendasi. Berbalik saat kursor diarahkan atau kartu disentuh/difokus.
     if ringkas:
         depan = f'<div class="isi"><div class="lb">Apa yang terjadi</div><div class="tx">{escape(d["terjadi"])}</div></div>'
-        petunjuk = "Arahkan kursor: rekomendasi"
     else:
         depan = '<div class="cols">' + "".join(
             f'<div class="col"><div class="lb">{lb}</div><div class="tx">{escape(d[k])}</div></div>'
             for k, lb in LABEL_INSIGHT if k != "rekomendasi") + '</div>'
-        petunjuk = "Arahkan kursor ke kartu untuk melihat rekomendasi"
     untuk = f'<span class="utk">Untuk: {escape(d["untuk"])}</span>' if d.get("untuk") else ""
     return (
         f'<div class="mp-flip{" ringkas" if ringkas else ""}" tabindex="0"><div class="inner">'
         f'<div class="face depan"><div class="hd">{ikon_svg("lampu", 18)}<span>Insight</span>'
-        f'<span class="hint">&#8635; {petunjuk}</span></div>{depan}</div>'
+        f'</div>{depan}</div>'
         f'<div class="face belakang"><div class="hd">{ikon_svg("lampu", 18)}<span>Rekomendasi</span>{untuk}</div>'
         f'<div class="isi"><div class="tx">{escape(d["rekomendasi"])}</div></div></div>'
         f'</div></div>')
@@ -670,7 +689,7 @@ def kalimat_korelasi(k):
     return "Kecepatan kurang menentukan poin" if k < 0 else "Mobil cepat belum tentu dapat poin"
 
 
-def kartu(kolom, kode, judul, nilai, ket, info, sorot=False, teks=False, banding=None, avatar_kartu=True):
+def kartu(kolom, kode, judul, nilai, ket, info, sorot=False, teks=False, banding=None, avatar_kartu=True, hero=False):
     """Kartu KPI. teks=True untuk nilai berupa nama. banding = kalimat pembanding dengan musim sebelumnya.
     Kartu tertentu (AVATAR_KARTU) menampilkan monogram/logo/foto di kiri nama; avatar_kartu=False menghilangkannya
     (dipakai pada kartu sempit di Ringkasan). Kartu tim mendapat garis atas berwarna tim."""
@@ -680,7 +699,7 @@ def kartu(kolom, kode, judul, nilai, ket, info, sorot=False, teks=False, banding
     if jenis and avatar_kartu:
         nilai_html = f'<div class="nv">{avatar(jenis, nilai, 34)}{nilai_html}</div>'
     kolom.markdown(
-        f'<div class="mp-kartu{" sorot" if sorot else ""}{" ada-av" if jenis and avatar_kartu else ""}" '
+        f'<div class="mp-kartu{" sorot" if sorot else ""}{" hero" if hero else ""}{" ada-av" if jenis and avatar_kartu else ""}" '
         f'>'
         f'<div class="j"><span>{judul}</span><span class="i" title="{escape(f"KPI {kode}: {info}")}">&#9432;</span></div>'
         f'{nilai_html}<div class="k">{ket}</div>{baris_banding}</div>', unsafe_allow_html=True)
@@ -931,11 +950,6 @@ def halaman_ringkasan():
     ctx = CTX
     kepala("Ringkasan performa F1 · MyPit", ctx, tampil_tim=False,
            untuk="Team Principal · Performance Analysis Department")
-    # komentar SUS R08, R19: petunjuk penggunaan singkat bagi pengguna yang belum familiar dengan F1
-    st.markdown('<div class="mp-petunjuk"><b>Cara memakai:</b> baca jawaban singkat di halaman ini, lalu buka halaman '
-                'rincian di panel kiri. Pilih <b>musim</b> di panel kiri, dan <b>klik garis, batang, atau titik</b> '
-                'pada grafik untuk melihat satu tim. Istilah F1 dijelaskan di <b>Panduan dan istilah</b>.</div>',
-                unsafe_allow_html=True)
     d = ctx["d"]
     tim, pemb, hasil, mobil = d["tim"], d["pembalap"], d["hasil"], d["mobil"]
     pt, pp = peringkat(tim, "NamaTim"), peringkat(pemb, "NamaPembalap")
@@ -948,59 +962,59 @@ def halaman_ringkasan():
     gap_lalu = b.d["mobil"]["GapRataPersen"].mean() / 100 if b.ada else None
     kor_lalu = korelasi_peringkat(b.d["mobil"]) if b.ada else None
 
-    # Tata letak Ringkasan: judul, kartu KPI, dan catatan ketiga analisis disusun dalam SATU grid HTML (3 kolom),
-    # sehingga tinggi setiap baris sama di ketiga kolom dan semua kartu sejajar, apa pun panjang teksnya.
-    # Grafik memakai st.columns dengan jarak yang sama (2rem), lalu kartu insight kembali dalam satu grid.
+    # Tata letak Ringkasan: satu pita per analisis. Di kiri dua kartu KPI (kartu pertama bergaya utama), di kanan
+    # grafik yang lebar, lalu kartu insight selebar halaman. Tinggi tumpukan kartu = tinggi kartu grafik, sehingga
+    # keduanya selalu sejajar dan grafik tidak terhimpit walau panel kiri terbuka.
+    def pita(judul, tanya, ikon, kartu_atas, kartu_bawah, gambar, keterangan, tabel, insight_):
+        judul_grup(judul, tanya, ikon=ikon)
+        kiri, kanan = st.columns([1, 2], gap="medium")
+        with kiri:
+            st.markdown(f'<div class="mp-pita-kartu">{kartu_atas}{kartu_bawah}</div>', unsafe_allow_html=True)
+        with kanan:
+            gambar()
+            st.markdown(f'<div class="mp-catatan pita">{keterangan}</div>', unsafe_allow_html=True)
+            sumber(tabel)
+        kotak_insight(insight_, ringkas=True)
+
     sel = {k: _Tangkap() for k in ("11", "12", "21", "22", "31", "32")}
     kartu(sel["11"], "1.1", "Tim teratas", pt["NamaTim"].iloc[0],
           f'{angka(pt["TotalPoin"].iloc[0])} poin · unggul {angka(selisih)} dari peringkat 2',
           "Tim dengan total poin (balapan utama + sprint) terbanyak pada musim terpilih. "
-          "Peringkat 2 = tim di posisi kedua.", teks=True, avatar_kartu=False, banding=b.nama("tim", "NamaTim"))
+          "Peringkat 2 = tim di posisi kedua.", teks=True, banding=b.nama("tim", "NamaTim"), hero=True)
     kartu(sel["12"], "1.2", "Pembalap teratas", pp["NamaPembalap"].iloc[0], f'{angka(pp["TotalPoin"].iloc[0])} poin',
           "Pembalap dengan total poin (balapan utama + sprint) terbanyak pada musim terpilih.", teks=True,
-          avatar_kartu=False, banding=b.nama("pembalap", "NamaPembalap"))
+          banding=b.nama("pembalap", "NamaPembalap"))
     kartu(sel["21"], "2.1", "Tidak finis", persen(tidak_finis), f"dari {angka(len(hasil), 0)} hasil balapan",
           "Persentase hasil balapan yang tidak diklasifikasikan di hasil resmi "
-          "(gagal menyelesaikan jarak minimum).", banding=b.persen(tidak_finis, td_lalu))
+          "(gagal menyelesaikan jarak minimum).", banding=b.persen(tidak_finis, td_lalu), hero=True)
     kartu(sel["22"], "2.2", "Tidak finis karena mobil rusak", persen(teknis), "dari semua hasil balapan",
           "Persentase hasil balapan yang tidak finis karena masalah teknis mobil (mesin, rem, girboks, dll.). "
           "Ini penyebab yang paling bisa diperbaiki tim.", sorot=True, banding=b.persen(teknis, tk_lalu))
     kartu(sel["31"], "3.1", "Selisih ke waktu tercepat", persen(mobil["GapRataPersen"].mean() / 100, 2), "makin kecil, makin cepat",
           "Rata-rata selisih waktu kualifikasi terbaik mobil terhadap waktu tercepat (istilah F1: gap ke pole), dalam persen.",
-          banding=b.persen(mobil["GapRataPersen"].mean() / 100, gap_lalu, des=2))
+          banding=b.persen(mobil["GapRataPersen"].mean() / 100, gap_lalu, des=2), hero=True)
     kartu(sel["32"], "3.2", "Hubungan kecepatan–poin", kalimat_korelasi(kor),
           f'{ket_korelasi(kor)} · korelasi {angka(kor, 2).replace("-", "−")}',
           "Korelasi peringkat antara selisih ke waktu tercepat dan poin, dari −1 sampai 1. Mendekati −1 = makin cepat mobilnya, "
           "makin banyak poinnya (tanda minus di sini bukan berarti buruk). Menunjukkan hubungan, bukan sebab-akibat.",
           teks=True, banding=b.netral(angka(kor_lalu, 2).replace("-", "−")))
-    judul_ = [html_judul_grup("1 · Tren poin", "Siapa yang paling unggul, dan bagaimana perubahannya?", ikon="trofi"),
-              html_judul_grup("2 · Keandalan", "Seberapa sering tidak finis, dan karena apa?", ikon="perkakas"),
-              html_judul_grup("3 · Kecepatan vs hasil", "Apakah mobil yang cepat selalu dapat poin banyak?", ikon="kecepatan")]
-    catatan_ = [f'<b>Merah</b> = {escape(grup_teratas)}. Arahkan kursor ke titik untuk melihat nama tim; '
-                f'<b>klik garis</b> untuk membuka detail tim itu.',
-                'Tinggi batang = % tidak finis. <b>Lainnya</b> = mundur, didiskualifikasi, dll. '
-                '<b>Klik penyebab</b> di legenda untuk menonjolkannya.',
-                'Satu titik = satu mobil (tim per musim). <b>Klik titik</b> untuk membuka detail tim itu.']
-    sel_ = ([f'<div>{j}</div>' for j in judul_]
-            + [sel[k].html for k in ("11", "21", "31")] + [sel[k].html for k in ("12", "22", "32")]
-            + [f'<div class="mp-catatan">{c}</div>' for c in catatan_])
-    st.markdown('<div class="mp-ringkas-grid">' + "".join(sel_) + '</div>', unsafe_allow_html=True)
 
-    c1, c2, c3 = st.columns(3, gap="medium")
-    with c1:
-        tampilkan(grafik_tren(tim, grup_teratas, label=False), 300, key="r_tren",
-                  pilih=klik_tim("r_tren", "GrupTim", ctx["grup_ke_tim"], ke_detail=True))
-        sumber("mart.mart_poin_tim")
-    with c2:
-        tampilkan(grafik_tidak_finis_musim(hasil), 300)
-        sumber("mart.mart_hasil_balapan")
-    with c3:
-        tampilkan(grafik_sebaran(mobil), 300, key="r_mobil", pilih=klik_tim("r_mobil", "NamaTim", ke_detail=True))
-        sumber("mart.mart_kecepatan_mobil")
-    st.markdown('<div class="mp-ringkas-grid insight">'
-                + html_insight(ins.insight_tren(tim, pemb), ringkas=True)
-                + html_insight(ins.insight_keandalan(hasil), ringkas=True)
-                + html_insight(ins.insight_kecepatan(mobil), ringkas=True) + '</div>', unsafe_allow_html=True)
+    pita("1 · Tren poin", "Siapa yang paling unggul, dan bagaimana perubahannya?", "trofi",
+         sel["11"].html, sel["12"].html,
+         lambda: tampilkan(grafik_tren(tim, grup_teratas, label=True), 300, key="r_tren",
+                           pilih=klik_tim("r_tren", "GrupTim", ctx["grup_ke_tim"], ke_detail=True)),
+         f'<b>Merah</b> = {escape(grup_teratas)}. Arahkan kursor ke garis untuk melihat nama tim; '
+         f'<b>klik garis</b> untuk membuka detail tim itu.', "mart.mart_poin_tim", ins.insight_tren(tim, pemb))
+    pita("2 · Keandalan", "Seberapa sering tidak finis, dan karena apa?", "perkakas",
+         sel["21"].html, sel["22"].html,
+         lambda: tampilkan(grafik_tidak_finis_musim(hasil), 300),
+         'Tinggi batang = persentase tidak finis. <b>Lainnya</b> = mundur, didiskualifikasi, dan sejenisnya. '
+         '<b>Klik penyebab</b> di legenda untuk menonjolkannya.', "mart.mart_hasil_balapan", ins.insight_keandalan(hasil))
+    pita("3 · Kecepatan vs hasil", "Apakah mobil yang cepat selalu dapat poin banyak?", "kecepatan",
+         sel["31"].html, sel["32"].html,
+         lambda: tampilkan(grafik_sebaran(mobil), 300, key="r_mobil", pilih=klik_tim("r_mobil", "NamaTim", ke_detail=True)),
+         'Satu titik = satu mobil (tim per musim). <b>Klik titik</b> untuk membuka detail tim itu.',
+         "mart.mart_kecepatan_mobil", ins.insight_kecepatan(mobil))
 
     judul_grup("Konteks: juara tiap musim",
                "Tim dan pembalap dengan poin terbanyak di tiap musim. Bingkai merah = musim yang sedang ditampilkan "
@@ -1048,71 +1062,62 @@ def halaman_tren():
     kotak_insight(ins.insight_tren(tim, pemb))
 
     sorot = ctx["grup_tim"] or tim.loc[tim["NamaTim"] == pt["NamaTim"].iloc[0], "GrupTim"].iloc[0]
-    # Tab pertama disusun per baris (judul, pilihan, grafik) agar grafik tren dan grafik pembalap selalu sejajar.
+    # Tiap grafik memakai lebar penuh agar tidak terhimpit walau panel kiri terbuka.
     tab_tren, tab_balapan = st.tabs(["Tren poin tim dan pembalap", "Perebutan juara balapan demi balapan"])
     with tab_tren:
-        j1, j2 = st.columns([3, 2], gap="large")
-        with j1:
-            judul_grup("Bagaimana poin tim berubah dari musim ke musim?",
-                       f"Mode Sorotan: merah = {escape(sorot)}; nama tim ada di ujung garis, arahkan kursor ke garis lain untuk "
-                       "melihat namanya. Mode <b>Warna per tim</b>: setiap tim memakai warnanya sendiri. <b>Klik garis</b> untuk "
-                       "menyorot tim; klik dua kali untuk batal. "
-                       "Tim yang berganti nama digabung "
-                       "(Alfa Romeo → Sauber; AlphaTauri dan RB F1 Team → Racing Bulls).")
-        with j2:
-            judul_grup("Siapa pembalap teratas?",
-                       "10 pembalap teratas. Poin = balapan utama + sprint; kemenangan dan podium = balapan utama.")
-        u1, u2 = st.columns([3, 2], gap="large")
-        with u1:
-            ka, kb = st.columns(2, gap="small")
-            with ka:
-                tampilan = st.segmented_control("Tampilan grafik", ["Total poin", "Peringkat tim"], default="Total poin",
-                                                key="tampilan_tren",
-                                                help="Total poin = jumlah poin per musim. Peringkat tim = posisi tim di klasemen tiap musim.") \
-                    or "Total poin"
-            with kb:
-                mode_warna = st.segmented_control(
-                    "Warna garis", ["Sorotan", "Warna per tim"], default="Sorotan", key="warna_tren",
-                    help="Sorotan: merah = tim disorot, abu-abu = tim lain, nama empat tim teratas di ujung garis. "
-                         "Warna per tim: setiap tim memakai warna identitasnya; tim berwarna mirip dibedakan "
-                         "dengan nada (misalnya Red Bull biru tua, Williams biru muda).") or "Sorotan"
-        with u2:
-            metrik = st.segmented_control("Urutkan menurut", ["Total poin", "Kemenangan", "Podium"], default="Total poin",
-                                          key="metrik_pembalap") or "Total poin"
-        c1, c2 = st.columns([3, 2], gap="large")
-        with c1:
-            tampilkan(grafik_tren(tim, sorot, metrik="TotalPoin" if tampilan == "Total poin" else "PeringkatTim",
-                                  warna_tim=mode_warna == "Warna per tim"), 380,
-                      key="t_tren", pilih=klik_tim("t_tren", "GrupTim", ctx["grup_ke_tim"]))
-            sumber("mart.mart_poin_tim", "kolom TotalPoin dan PeringkatTim, dijumlahkan per GrupTim")
-            tautan_detail(ctx)
-            with st.expander("Lihat angka poin per tim per musim"):
-                matriks = tim.pivot_table(index="GrupTim", columns="Tahun", values="TotalPoin", aggfunc="sum")
-                matriks["Total"] = matriks.sum(axis=1)
-                matriks = matriks.sort_values("Total", ascending=False)
-                matriks.index.name = "Tim"
-                matriks.columns = [str(c) for c in matriks.columns]
-                st.dataframe(tabel_id(matriks, {c: 1 for c in matriks.columns}), width="stretch",
-                             height=tinggi_tabel(len(matriks)))
-                unduh(matriks.reset_index(), "mypit_poin_tim_per_musim.csv", "unduh_tren")
-        with c2:
-            kolom = {"Total poin": "TotalPoin", "Kemenangan": "Kemenangan", "Podium": "Podium"}[metrik]
-            top = peringkat(pemb, "NamaPembalap", kolom).head(10).copy()
-            top["Teratas"] = top.index == 0
-            top["NilaiTeks"] = top[kolom].map(angka)
-            hover = param_hover("hover_pembalap", "NamaPembalap")
-            x = alt.X(f"{kolom}:Q", axis=sumbu(metrik, tickMinStep=1),
-                      scale=alt.Scale(domain=[0, max(top[kolom].max(), 1) * 1.3], nice=False))
-            y = alt.Y("NamaPembalap:N", sort="-x", title=None, axis=alt.Axis(labelOverlap=False))
-            batang = alt.Chart(top).mark_bar(cornerRadiusEnd=3).encode(
-                x=x, y=y,
-                color=alt.condition("datum.Teratas", alt.value(MERAH), alt.value(HITAM)),
-                opacity=alt.condition(hover, alt.value(1), alt.value(0.85)),
-                tooltip=[alt.Tooltip("NamaPembalap:N", title="Pembalap"), alt.Tooltip("NilaiTeks:N", title=metrik)],
-            ).add_params(hover)
-            teks = alt.Chart(top).mark_text(align="left", dx=5, color=ABU_TUA).encode(x=x, y=y, text="NilaiTeks:N")
-            tampilkan(alt.layer(batang, teks).properties(padding={"left": 5, "top": 5, "bottom": 5, "right": 30}), 380)
-            sumber("mart.mart_poin_pembalap")
+        judul_grup("Bagaimana poin tim berubah dari musim ke musim?",
+                   f"Mode Sorotan: merah = {escape(sorot)}; nama tim ada di ujung garis, arahkan kursor ke garis lain untuk "
+                   "melihat namanya. Mode <b>Warna per tim</b>: setiap tim memakai warnanya sendiri. <b>Klik garis</b> untuk "
+                   "menyorot tim; klik dua kali untuk batal. "
+                   "Tim yang berganti nama digabung "
+                   "(Alfa Romeo → Sauber; AlphaTauri dan RB F1 Team → Racing Bulls).")
+        ka, kb, _ = st.columns([1, 1, 1], gap="small")
+        with ka:
+            tampilan = st.segmented_control("Tampilan grafik", ["Total poin", "Peringkat tim"], default="Total poin",
+                                            key="tampilan_tren",
+                                            help="Total poin = jumlah poin per musim. Peringkat tim = posisi tim di klasemen tiap musim.") \
+                or "Total poin"
+        with kb:
+            mode_warna = st.segmented_control(
+                "Warna garis", ["Sorotan", "Warna per tim"], default="Sorotan", key="warna_tren",
+                help="Sorotan: merah = tim disorot, abu-abu = tim lain, nama empat tim teratas di ujung garis. "
+                     "Warna per tim: setiap tim memakai warna identitasnya; tim berwarna mirip dibedakan "
+                     "dengan nada (misalnya Red Bull biru tua, Williams biru muda).") or "Sorotan"
+        tampilkan(grafik_tren(tim, sorot, metrik="TotalPoin" if tampilan == "Total poin" else "PeringkatTim",
+                              warna_tim=mode_warna == "Warna per tim"), 400,
+                  key="t_tren", pilih=klik_tim("t_tren", "GrupTim", ctx["grup_ke_tim"]))
+        sumber("mart.mart_poin_tim", "kolom TotalPoin dan PeringkatTim, dijumlahkan per GrupTim")
+        tautan_detail(ctx)
+        with st.expander("Lihat angka poin per tim per musim"):
+            matriks = tim.pivot_table(index="GrupTim", columns="Tahun", values="TotalPoin", aggfunc="sum")
+            matriks["Total"] = matriks.sum(axis=1)
+            matriks = matriks.sort_values("Total", ascending=False)
+            matriks.index.name = "Tim"
+            matriks.columns = [str(c) for c in matriks.columns]
+            st.dataframe(tabel_id(matriks, {c: 1 for c in matriks.columns}), width="stretch",
+                         height=tinggi_tabel(len(matriks)))
+            unduh(matriks.reset_index(), "mypit_poin_tim_per_musim.csv", "unduh_tren")
+        judul_grup("Siapa pembalap teratas?",
+                   "10 pembalap teratas. Poin = balapan utama + sprint; kemenangan dan podium = balapan utama.")
+        metrik = st.segmented_control("Urutkan menurut", ["Total poin", "Kemenangan", "Podium"], default="Total poin",
+                                      key="metrik_pembalap") or "Total poin"
+        kolom = {"Total poin": "TotalPoin", "Kemenangan": "Kemenangan", "Podium": "Podium"}[metrik]
+        top = peringkat(pemb, "NamaPembalap", kolom).head(10).copy()
+        top["Teratas"] = top.index == 0
+        top["NilaiTeks"] = top[kolom].map(angka)
+        hover = param_hover("hover_pembalap", "NamaPembalap")
+        x = alt.X(f"{kolom}:Q", axis=sumbu(metrik, tickMinStep=1),
+                  scale=alt.Scale(domain=[0, max(top[kolom].max(), 1) * 1.3], nice=False))
+        y = alt.Y("NamaPembalap:N", sort="-x", title=None, axis=alt.Axis(labelOverlap=False))
+        batang = alt.Chart(top).mark_bar(cornerRadiusEnd=3).encode(
+            x=x, y=y,
+            color=alt.condition("datum.Teratas", alt.value(MERAH), alt.value(HITAM)),
+            opacity=alt.condition(hover, alt.value(1), alt.value(0.85)),
+            tooltip=[alt.Tooltip("NamaPembalap:N", title="Pembalap"), alt.Tooltip("NilaiTeks:N", title=metrik)],
+        ).add_params(hover)
+        teks = alt.Chart(top).mark_text(align="left", dx=5, color=ABU_TUA).encode(x=x, y=y, text="NilaiTeks:N")
+        tampilkan(alt.layer(batang, teks).properties(padding={"left": 5, "top": 5, "bottom": 5, "right": 30}), 380)
+        sumber("mart.mart_poin_pembalap")
     with tab_balapan:
         musim_opsi = sorted(ctx["tahun"])
         if st.session_state.get("musim_perebutan") not in musim_opsi:
@@ -1163,79 +1168,68 @@ def halaman_keandalan():
           "bukan karena kerusakan mobil.", banding=b.persen(insiden, ins_lalu, catatan=nama_lalu))
     kotak_insight(ins.insight_keandalan(hasil_semua, ctx["tim"]))
     keterangan_penyebab()
-    # kedua grafik di bawah dibuat sama tinggi agar kartunya sejajar
-    tinggi_andal = max(360, 34 * max(10, hasil_semua.loc[hasil_semua["TidakDiklasifikasikan"] == 1, "NamaTim"].nunique()))
 
-    # Disusun per baris (judul, pilihan urutan, grafik) agar kedua grafik selalu sejajar: baris pilihan urutan
-    # hanya berisi kontrol di kolom kanan, sehingga grafik kiri ikut turun setinggi kontrol itu.
-    j1, j2 = st.columns(2, gap="large")
-    with j1:
-        judul_grup("Apa penyebab tidak finis yang paling sering?",
-                   f"10 penyebab terbanyak ({escape(siapa)}); istilah resmi F1 muncul saat kursor diarahkan. <b>Klik legenda</b> untuk "
-                   "menonjolkan satu jenis penyebab.")
-    with j2:
-        judul_grup("Tim mana yang paling sering tidak finis?",
-                   "Persentase hasil tidak finis per tim, menurut penyebab. <b>Klik batang</b> untuk menyorot tim; "
-                   "tim yang disorot diberi tanda ▶ dan garis tepi hitam.")
-    _, u2 = st.columns(2, gap="large")
-    with u2:
-        # perbaikan M08: urutan bisa dipilih per penyebab; penyebab terpilih digambar paling kiri agar mudah dibandingkan
-        urut_menurut = st.segmented_control("Urutkan menurut", ["Total tidak finis", "Mobil rusak", "Insiden"],
-                                            default="Total tidak finis", key="urut_andal",
-                                            help="Urutkan tim menurut total tidak finis atau menurut satu penyebab.") \
-            or "Total tidak finis"
-    c1, c2 = st.columns(2, gap="large")
-    with c1:
-        p = td.groupby(["Status", "KategoriStatus"]).size().rename("Jumlah").reset_index()
-        p = p.sort_values("Jumlah", ascending=False).head(10)
-        p["Penyebab"] = p["KategoriStatus"].map(penyebab)
-        p["Arti"] = p["Penyebab"].map(ARTI_PENYEBAB)
-        p["Nama"] = p["Status"].map(status_id)                      # contoh: "Tabrakan (Collision)" untuk tooltip
-        p["Label"] = p["Status"].map(lambda x: STATUS_ID.get(x, x))  # label sumbu lebih pendek agar legenda tidak terpotong
-        legenda = alt.selection_point(name="legenda_penyebab", fields=["Penyebab"], bind="legend")
-        tampilkan(alt.Chart(p).mark_bar(cornerRadiusEnd=3).encode(
-            x=alt.X("Jumlah:Q", axis=sumbu("Jumlah kejadian", tickMinStep=1)),
-            y=alt.Y("Label:N", sort="-x", title=None, axis=alt.Axis(labelOverlap=False, labelLimit=260)),
-            color=alt.Color("Penyebab:N", scale=WARNA_PENYEBAB, title=None),
-            opacity=alt.condition(legenda, alt.value(1), alt.value(0.2)),
-            tooltip=[alt.Tooltip("Nama:N", title="Penyebab"), alt.Tooltip("Penyebab:N", title="Jenis"),
-                     alt.Tooltip("Arti:N", title="Artinya"),
-                     "Jumlah:Q"]).add_params(legenda),
-            tinggi_andal)
-        sumber("mart.mart_hasil_balapan", "kolom Status dan KategoriStatus, hanya TidakDiklasifikasikan = 1")
-    with c2:
-        k2 = komposisi_tidak_finis(hasil_semua, "NamaTim")
-        k2["Tim"] = k2["NamaTim"].map(lambda n: f"▶ {n}" if n == ctx["tim"] else n)
-        total = k2.groupby("Tim")["persen"].sum()
-        if urut_menurut == "Total tidak finis":
-            kunci = total
-        else:
-            kunci = k2[k2["Penyebab"] == urut_menurut].groupby("Tim")["persen"].sum().reindex(total.index, fill_value=0)
-            k2["Urutan"] = k2["Penyebab"].map(
-                {urut_menurut: 0, **{p: i + 1 for i, p in enumerate(x for x in ["Mobil rusak", "Insiden", "Lainnya"]
-                                                                if x != urut_menurut)}})
-        urut = (pd.DataFrame({"kunci": kunci, "total": total}).sort_values(["kunci", "total"], ascending=False)
-                .index.tolist())
-        hover = param_hover("hover_andal", "NamaTim")
-        if ctx["tim"]:
-            tepi = alt.condition(alt.datum.NamaTim == ctx["tim"], alt.value(HITAM), alt.value("transparent"))
-        else:
-            tepi = alt.condition(hover, alt.value(ABU_TUA), alt.value("transparent"))
-        tampilkan(alt.Chart(k2).mark_bar(strokeWidth=2).encode(
-            x=alt.X("persen:Q", stack=True, axis=sumbu("% hasil balapan")),
-            y=alt.Y("Tim:N", sort=urut, title=None, axis=alt.Axis(labelOverlap=False)),
-            color=alt.Color("Penyebab:N", scale=WARNA_PENYEBAB, title=None),
-            stroke=tepi,
-            order=alt.Order("Urutan:Q"),
-            tooltip=[alt.Tooltip("NamaTim:N", title="Tim"), "Penyebab:N", alt.Tooltip("Arti:N", title="Artinya"),
-                     alt.Tooltip("PersenTeks:N", title="% hasil balapan"), alt.Tooltip("jumlah:Q", title="Jumlah")],
-        ).add_params(hover, param_klik("NamaTim")), tinggi_andal, key="k_tim",
-            pilih=klik_tim("k_tim", "NamaTim"))
-        sumber("mart.mart_hasil_balapan")
-        tautan_detail(ctx)
-        unduh(k2[["NamaTim", "Penyebab", "jumlah", "n", "persen"]].rename(
-            columns={"NamaTim": "Tim", "jumlah": "Jumlah", "n": "HasilBalapan", "persen": "Persen"}),
-            "mypit_tidak_finis_per_tim.csv", "unduh_andal")
+    # Kedua grafik memakai lebar penuh (bertumpuk) agar label penyebab dan nama tim tidak terhimpit.
+    judul_grup("Apa penyebab tidak finis yang paling sering?",
+               f"10 penyebab terbanyak ({escape(siapa)}); istilah resmi F1 muncul saat kursor diarahkan. <b>Klik legenda</b> untuk "
+               "menonjolkan satu jenis penyebab.")
+    p = td.groupby(["Status", "KategoriStatus"]).size().rename("Jumlah").reset_index()
+    p = p.sort_values("Jumlah", ascending=False).head(10)
+    p["Penyebab"] = p["KategoriStatus"].map(penyebab)
+    p["Arti"] = p["Penyebab"].map(ARTI_PENYEBAB)
+    p["Nama"] = p["Status"].map(status_id)                      # contoh: "Tabrakan (Collision)" untuk tooltip
+    p["Label"] = p["Status"].map(lambda x: STATUS_ID.get(x, x))  # label sumbu lebih pendek agar legenda tidak terpotong
+    legenda = alt.selection_point(name="legenda_penyebab", fields=["Penyebab"], bind="legend")
+    tampilkan(alt.Chart(p).mark_bar(cornerRadiusEnd=3).encode(
+        x=alt.X("Jumlah:Q", axis=sumbu("Jumlah kejadian", tickMinStep=1)),
+        y=alt.Y("Label:N", sort="-x", title=None, axis=alt.Axis(labelOverlap=False, labelLimit=260)),
+        color=alt.Color("Penyebab:N", scale=WARNA_PENYEBAB, title=None),
+        opacity=alt.condition(legenda, alt.value(1), alt.value(0.2)),
+        tooltip=[alt.Tooltip("Nama:N", title="Penyebab"), alt.Tooltip("Penyebab:N", title="Jenis"),
+                 alt.Tooltip("Arti:N", title="Artinya"),
+                 "Jumlah:Q"]).add_params(legenda),
+        max(320, 34 * len(p)))
+    sumber("mart.mart_hasil_balapan", "kolom Status dan KategoriStatus, hanya TidakDiklasifikasikan = 1")
+    judul_grup("Tim mana yang paling sering tidak finis?",
+               "Persentase hasil tidak finis per tim, menurut penyebab. <b>Klik batang</b> untuk menyorot tim; "
+               "tim yang disorot diberi tanda ▶ dan garis tepi hitam.")
+    # perbaikan M08: urutan bisa dipilih per penyebab; penyebab terpilih digambar paling kiri agar mudah dibandingkan
+    urut_menurut = st.segmented_control("Urutkan menurut", ["Total tidak finis", "Mobil rusak", "Insiden"],
+                                        default="Total tidak finis", key="urut_andal",
+                                        help="Urutkan tim menurut total tidak finis atau menurut satu penyebab.") \
+        or "Total tidak finis"
+    k2 = komposisi_tidak_finis(hasil_semua, "NamaTim")
+    k2["Tim"] = k2["NamaTim"].map(lambda n: f"▶ {n}" if n == ctx["tim"] else n)
+    total = k2.groupby("Tim")["persen"].sum()
+    if urut_menurut == "Total tidak finis":
+        kunci = total
+    else:
+        kunci = k2[k2["Penyebab"] == urut_menurut].groupby("Tim")["persen"].sum().reindex(total.index, fill_value=0)
+        k2["Urutan"] = k2["Penyebab"].map(
+            {urut_menurut: 0, **{p: i + 1 for i, p in enumerate(x for x in ["Mobil rusak", "Insiden", "Lainnya"]
+                                                            if x != urut_menurut)}})
+    urut = (pd.DataFrame({"kunci": kunci, "total": total}).sort_values(["kunci", "total"], ascending=False)
+            .index.tolist())
+    hover = param_hover("hover_andal", "NamaTim")
+    if ctx["tim"]:
+        tepi = alt.condition(alt.datum.NamaTim == ctx["tim"], alt.value(HITAM), alt.value("transparent"))
+    else:
+        tepi = alt.condition(hover, alt.value(ABU_TUA), alt.value("transparent"))
+    tampilkan(alt.Chart(k2).mark_bar(strokeWidth=2).encode(
+        x=alt.X("persen:Q", stack=True, axis=sumbu("% hasil balapan")),
+        y=alt.Y("Tim:N", sort=urut, title=None, axis=alt.Axis(labelOverlap=False)),
+        color=alt.Color("Penyebab:N", scale=WARNA_PENYEBAB, title=None),
+        stroke=tepi,
+        order=alt.Order("Urutan:Q"),
+        tooltip=[alt.Tooltip("NamaTim:N", title="Tim"), "Penyebab:N", alt.Tooltip("Arti:N", title="Artinya"),
+                 alt.Tooltip("PersenTeks:N", title="% hasil balapan"), alt.Tooltip("jumlah:Q", title="Jumlah")],
+    ).add_params(hover, param_klik("NamaTim")), max(360, 34 * len(urut)), key="k_tim",
+        pilih=klik_tim("k_tim", "NamaTim"))
+    sumber("mart.mart_hasil_balapan")
+    tautan_detail(ctx)
+    unduh(k2[["NamaTim", "Penyebab", "jumlah", "n", "persen"]].rename(
+        columns={"NamaTim": "Tim", "jumlah": "Jumlah", "n": "HasilBalapan", "persen": "Persen"}),
+        "mypit_tidak_finis_per_tim.csv", "unduh_andal")
 
 
 def halaman_kecepatan():
@@ -1263,46 +1257,38 @@ def halaman_kecepatan():
           f"dari {len(pilih)} mobil", "Mobil yang peringkat poinnya lebih buruk daripada peringkat kecepatannya.")
     kotak_insight(ins.insight_kecepatan(mobil))
 
-    # Disusun per baris (judul, pilihan warna, isi) agar grafik dan tabel sejajar.
-    j1, j2 = st.columns([1, 1], gap="large")
-    with j1:
-        judul_grup("Apakah mobil yang cepat selalu dapat poin banyak?",
-                   "Satu titik = satu mobil. Kiri atas = cepat dan poin banyak. <b>Klik titik</b> untuk menyorot timnya; "
-                   "klik dua kali untuk batal.")
-    with j2:
-        judul_grup("Peringkat kecepatan vs peringkat poin",
-                   "Selisih positif = hasil lebih baik dari kecepatannya; negatif = lebih buruk. "
-                   "Klik judul kolom untuk mengurutkan.")
-    u1, _ = st.columns([1, 1], gap="large")
-    with u1:
-        warna = st.segmented_control("Warna titik menurut", ["Tim disorot", "Pemasok mesin"], default="Tim disorot",
-                                     key="warna_sebaran",
-                                     help="Pemasok mesin: Mercedes, Ferrari, Honda RBPT, atau Renault.") or "Tim disorot"
-    c1, c2 = st.columns([1, 1], gap="large")
-    with c1:
-        tampilkan(grafik_sebaran(mobil, ctx["tim"], "Pemasok mesin" if warna == "Pemasok mesin" else "Tim"), 410,
-                  key="c_mobil", pilih=klik_tim("c_mobil", "NamaTim"))
-        sumber("mart.mart_kecepatan_mobil", "kolom GapRataPersen dan TotalPoin")
-        tautan_detail(ctx)
-    with c2:
-        tabel = pilih.sort_values(["Tahun", "PeringkatPoin"]).assign(
-            Mobil=lambda x: x["NamaTim"] + " " + x["Tahun"].astype(str))[
-            ["Mobil", "GapRataPersen", "PeringkatKecepatan", "PeringkatPoin", "SelisihPeringkat"]]
-        st.dataframe(tabel_id(tabel, {"GapRataPersen": 3}, {"SelisihPeringkat": lambda v: f"{v:+d}" if v else "0"}), hide_index=True, width="stretch",
-                     height=tinggi_tabel(len(tabel), 430), column_config={
-                         # lebar kolom tetap (px) agar kelima kolom muat di kartu tanpa gulir ke samping
-                         "Mobil": st.column_config.TextColumn("Mobil (tim, musim)", width=140),
-                         "GapRataPersen": st.column_config.Column("Tercepat %", width=70,
-                                                                   help="Selisih ke waktu tercepat (gap ke pole), dalam persen"),
-                         "PeringkatKecepatan": st.column_config.NumberColumn("Cepat", format="%d", width=50,
-                                                                             help="Peringkat kecepatan pada musim itu"),
-                         "PeringkatPoin": st.column_config.NumberColumn("Poin", format="%d", width=46,
-                                                                        help="Peringkat poin pada musim itu"),
-                         "SelisihPeringkat": st.column_config.Column("Selisih", width=54,
-                                                                     help="Positif = hasil lebih baik dari kecepatannya"),
-                     })
-        sumber("mart.mart_kecepatan_mobil", "kolom PeringkatKecepatan, PeringkatPoin, SelisihPeringkat")
-        unduh(tabel, "mypit_kecepatan_vs_poin.csv", "unduh_cepat")
+    # Grafik sebaran dan tabel memakai lebar penuh (bertumpuk) agar tidak terhimpit.
+    judul_grup("Apakah mobil yang cepat selalu dapat poin banyak?",
+               "Satu titik = satu mobil. Kiri atas = cepat dan poin banyak. <b>Klik titik</b> untuk menyorot timnya; "
+               "klik dua kali untuk batal.")
+    warna = st.segmented_control("Warna titik menurut", ["Tim disorot", "Pemasok mesin"], default="Tim disorot",
+                                 key="warna_sebaran",
+                                 help="Pemasok mesin: Mercedes, Ferrari, Honda RBPT, atau Renault.") or "Tim disorot"
+    tampilkan(grafik_sebaran(mobil, ctx["tim"], "Pemasok mesin" if warna == "Pemasok mesin" else "Tim"), 430,
+              key="c_mobil", pilih=klik_tim("c_mobil", "NamaTim"))
+    sumber("mart.mart_kecepatan_mobil", "kolom GapRataPersen dan TotalPoin")
+    tautan_detail(ctx)
+    judul_grup("Peringkat kecepatan vs peringkat poin",
+               "Selisih positif = hasil lebih baik dari kecepatannya; negatif = lebih buruk. "
+               "Klik judul kolom untuk mengurutkan.")
+    tabel = pilih.sort_values(["Tahun", "PeringkatPoin"]).assign(
+        Mobil=lambda x: x["NamaTim"] + " " + x["Tahun"].astype(str))[
+        ["Mobil", "GapRataPersen", "PeringkatKecepatan", "PeringkatPoin", "SelisihPeringkat"]]
+    st.dataframe(tabel_id(tabel, {"GapRataPersen": 3}, {"SelisihPeringkat": lambda v: f"{v:+d}" if v else "0"}), hide_index=True, width="stretch",
+                 height=tinggi_tabel(len(tabel), 430), column_config={
+                     # lebar kolom tetap (px): tabel kini selebar halaman, kolom cukup lebar untuk judul lengkap
+                     "Mobil": st.column_config.TextColumn("Mobil (tim, musim)", width=240),
+                     "GapRataPersen": st.column_config.Column("Ke waktu tercepat (%)", width=160,
+                                                               help="Selisih ke waktu tercepat (gap ke pole), dalam persen"),
+                     "PeringkatKecepatan": st.column_config.NumberColumn("Peringkat cepat", format="%d", width=130,
+                                                                         help="Peringkat kecepatan pada musim itu"),
+                     "PeringkatPoin": st.column_config.NumberColumn("Peringkat poin", format="%d", width=120,
+                                                                    help="Peringkat poin pada musim itu"),
+                     "SelisihPeringkat": st.column_config.Column("Selisih", width=90,
+                                                                 help="Positif = hasil lebih baik dari kecepatannya"),
+                 })
+    sumber("mart.mart_kecepatan_mobil", "kolom PeringkatKecepatan, PeringkatPoin, SelisihPeringkat")
+    unduh(tabel, "mypit_kecepatan_vs_poin.csv", "unduh_cepat")
 
 
 def halaman_detail():
@@ -1566,6 +1552,11 @@ def main():
         # komentar SUS R05, R19: panduan terlalu sempit di panel kiri -> dibuka sebagai jendela popup
         if st.button("Panduan dan istilah", icon=":material/help:", key="buka_panduan"):
             dialog_panduan()
+        # waktu pembaruan data dipindah dari kepala halaman ke panel kiri (permintaan peneliti)
+        sukses = data["riwayat"].loc[data["riwayat"]["status"] == "SUKSES", "selesai"]
+        diperbarui = sukses.max().strftime("%d-%m-%Y %H:%M") if len(sukses) else "-"
+        st.markdown(f'<div class="mp-diperbarui">Data diperbarui<br><b>{diperbarui}</b><br>'
+                    'Sumber: data mart MyPit (PostgreSQL)</div>', unsafe_allow_html=True)
 
     if st.session_state.pop("buka_detail", False):
         st.switch_page(HALAMAN_DETAIL)
