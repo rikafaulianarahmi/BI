@@ -488,6 +488,18 @@ def unduh(df, nama_berkas, key):
                        mime="text/csv", key=key, icon=":material/download:")
 
 
+def kalimat_korelasi(k):
+    """Nilai kartu KPI 3.2 dalam kalimat (perbaikan M06): tanda minus pada korelasi mudah dikira 'buruk',
+    sehingga kartu menampilkan artinya; angka korelasi tetap tampil di keterangan kartu."""
+    if k is None or pd.isna(k):
+        return "Data belum cukup"
+    if k <= -0.7:
+        return "Makin cepat, makin banyak poin"
+    if k <= -0.4:
+        return "Cenderung: makin cepat, makin banyak poin"
+    return "Kecepatan kurang menentukan poin" if k < 0 else "Mobil cepat belum tentu dapat poin"
+
+
 def kartu(kolom, kode, judul, nilai, ket, info, sorot=False, teks=False, banding=None, avatar_kartu=True):
     """Kartu KPI. teks=True untuk nilai berupa nama. banding = kalimat pembanding dengan musim sebelumnya.
     Kartu tertentu (AVATAR_KARTU) menampilkan monogram/logo/foto di kiri nama; avatar_kartu=False menghilangkannya
@@ -789,10 +801,11 @@ def halaman_ringkasan():
         kartu(k1, "3.1", "Selisih ke waktu tercepat", persen(mobil["GapRataPersen"].mean() / 100, 2), "makin kecil, makin cepat",
               "Rata-rata selisih waktu kualifikasi terbaik mobil terhadap waktu tercepat (istilah F1: gap ke pole), dalam persen.",
               banding=b.persen(mobil["GapRataPersen"].mean() / 100, gap_lalu, des=2))
-        kartu(k2, "3.2", "Hubungan kecepatan–poin", angka(kor, 2).replace("-", "−"), ket_korelasi(kor),
+        kartu(k2, "3.2", "Hubungan kecepatan–poin", kalimat_korelasi(kor),
+              f'{ket_korelasi(kor)} · korelasi {angka(kor, 2).replace("-", "−")}',
               "Korelasi peringkat antara selisih ke waktu tercepat dan poin, dari −1 sampai 1. Mendekati −1 = makin cepat mobilnya, "
-              "makin banyak poinnya. Menunjukkan hubungan, bukan sebab-akibat.",
-              banding=b.netral(angka(kor_lalu, 2).replace("-", "−")))
+              "makin banyak poinnya (tanda minus di sini bukan berarti buruk). Menunjukkan hubungan, bukan sebab-akibat.",
+              teks=True, banding=b.netral(angka(kor_lalu, 2).replace("-", "−")))
         catatan('Satu titik = satu mobil (tim per musim). <b>Klik titik</b> untuk membuka detail tim itu.')
         tampilkan(grafik_sebaran(mobil), 260, key="r_mobil", pilih=klik_tim("r_mobil", "NamaTim", ke_detail=True))
         sumber("mart.mart_kecepatan_mobil")
@@ -1014,9 +1027,10 @@ def halaman_kecepatan():
     kartu(k1, "3.1", f"Selisih ke waktu tercepat ({siapa})", persen(pilih["GapRataPersen"].mean() / 100, 2), "makin kecil, makin cepat",
           "Rata-rata selisih waktu kualifikasi terbaik mobil terhadap waktu tercepat (istilah F1: gap ke pole), dalam persen.", sorot=bool(ctx["tim"]),
           banding=b.persen(pilih["GapRataPersen"].mean() / 100, gap_lalu, des=2, catatan=nama_lalu))
-    kartu(k2, "3.2", "Hubungan kecepatan–poin", angka(kor, 2).replace("-", "−"), ket_korelasi(kor) + " (semua tim)",
-          "Dihitung untuk semua tim, dari −1 sampai 1. Mendekati −1 = makin cepat mobilnya, makin banyak poinnya. "
-          "Bukan bukti sebab-akibat.", banding=b.netral(angka(kor_lalu, 2).replace("-", "−")))
+    kartu(k2, "3.2", "Hubungan kecepatan–poin", kalimat_korelasi(kor),
+          f'{ket_korelasi(kor)} · korelasi {angka(kor, 2).replace("-", "−")} (semua tim)',
+          "Dihitung untuk semua tim, dari −1 sampai 1. Mendekati −1 = makin cepat mobilnya, makin banyak poinnya "
+          "(tanda minus di sini bukan berarti buruk). Bukan bukti sebab-akibat.", teks=True, banding=b.netral(angka(kor_lalu, 2).replace("-", "−")))
     kartu(k3, "3.3", "Lebih baik dari kecepatannya", f'{(pilih["SelisihPeringkat"] > 0).sum()} mobil',
           f"dari {len(pilih)} mobil", "Mobil yang peringkat poinnya lebih baik daripada peringkat kecepatannya.")
     kartu(k4, "3.4", "Lebih buruk dari kecepatannya", f'{(pilih["SelisihPeringkat"] < 0).sum()} mobil',
@@ -1171,7 +1185,7 @@ PANDUAN = """
 - **Kualifikasi**: sesi menentukan urutan start berdasarkan waktu satu lap tercepat.
 - **Pole**: waktu tercepat di kualifikasi.
 - **Selisih ke waktu tercepat** (istilah F1: *gap ke pole*): selisih waktu kualifikasi terbaik sebuah mobil terhadap waktu tercepat, dalam persen. Makin kecil = makin cepat.
-- **Korelasi**: ukuran hubungan dua hal, dari −1 sampai 1. Mendekati −1 di sini berarti makin cepat mobilnya, makin banyak poinnya. Hubungan **bukan** berarti sebab-akibat.
+- **Korelasi**: ukuran hubungan dua hal, dari −1 sampai 1. Mendekati −1 di sini berarti makin cepat mobilnya, makin banyak poinnya, jadi tanda minus **bukan** berarti buruk. Hubungan **bukan** berarti sebab-akibat.
 - **Mobil**: satu tim pada satu musim (setiap musim tim memakai mobil baru).
 - **Grup tim**: tim yang berganti nama digabung: Alfa Romeo → Sauber; AlphaTauri dan RB F1 Team → Racing Bulls.
 - **Pembanding**: bila satu musim dipilih, kartu KPI menampilkan perbandingan dengan musim sebelumnya. "Membaik" berarti lebih baik bagi tim (misalnya tidak finis lebih jarang, mobil lebih cepat).
