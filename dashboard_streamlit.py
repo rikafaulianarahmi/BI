@@ -30,7 +30,7 @@ import streamlit as st
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import pg  # noqa: E402  (modul koneksi PostgreSQL yang sama dengan pipeline ETL)
 import insight as ins  # noqa: E402  (insight otomatis; dapat diuji terpisah tanpa Streamlit)
-from insight import (STATUS_ID, angka, korelasi_peringkat, ket_korelasi, kpi_insiden,  # noqa: E402
+from insight import (STATUS_ID, angka, korelasi_peringkat, kekuatan_korelasi, ket_korelasi, kpi_insiden,  # noqa: E402
                      kpi_keandalan, peringkat, persen, status_id)
 
 # ---------------------------------------------------------------- palet (pedoman desain)
@@ -689,6 +689,19 @@ def kalimat_korelasi(k):
     return "Kecepatan kurang menentukan poin" if k < 0 else "Mobil cepat belum tentu dapat poin"
 
 
+def ket_kartu_korelasi(k):
+    """Keterangan kartu 3.2: arah hubungan dalam kalimat + label kekuatannya."""
+    return f"{kalimat_korelasi(k).lower()} · {ket_korelasi(k)}"
+
+
+def info_korelasi(k):
+    asli = "-" if k is None or pd.isna(k) else angka(k, 2).replace("-", "−")
+    return ("Kekuatan hubungan antara peringkat kecepatan (selisih ke waktu tercepat) dan peringkat poin, skala 0 sampai 1: "
+            "makin dekat ke 1, makin konsisten mobil yang lebih cepat juga meraih poin lebih banyak. Dihitung dengan "
+            f"korelasi peringkat Spearman (nilai aslinya {asli}; tanda minus hanya berarti selisih waktu yang kecil "
+            "berpasangan dengan poin yang besar, bukan buruk). Menunjukkan hubungan, bukan sebab-akibat.")
+
+
 def kartu(kolom, kode, judul, nilai, ket, info, sorot=False, teks=False, banding=None, avatar_kartu=True, hero=False):
     """Kartu KPI. teks=True untuk nilai berupa nama. banding = kalimat pembanding dengan musim sebelumnya.
     Kartu tertentu (AVATAR_KARTU) menampilkan monogram/logo/foto di kiri nama; avatar_kartu=False menghilangkannya
@@ -701,8 +714,8 @@ def kartu(kolom, kode, judul, nilai, ket, info, sorot=False, teks=False, banding
     kolom.markdown(
         f'<div class="mp-kartu{" sorot" if sorot else ""}{" hero" if hero else ""}{" ada-av" if jenis and avatar_kartu else ""}" '
         f'>'
-        f'<div class="j"><span>{judul}</span><span class="i" title="{escape(f"KPI {kode}: {info}")}">&#9432;</span></div>'
-        f'{nilai_html}<div class="k">{ket}</div>{baris_banding}</div>', unsafe_allow_html=True)
+        f'<div class="j"><span>{escape(judul)}</span><span class="i" title="{escape(f"KPI {kode}: {info}")}">&#9432;</span></div>'
+        f'{nilai_html}<div class="k">{escape(ket)}</div>{baris_banding}</div>', unsafe_allow_html=True)
 
 
 class _Tangkap:
@@ -993,11 +1006,8 @@ def halaman_ringkasan():
     kartu(sel["31"], "3.1", "Selisih ke waktu tercepat", persen(mobil["GapRataPersen"].mean() / 100, 2), "makin kecil, makin cepat",
           "Rata-rata selisih waktu kualifikasi terbaik mobil terhadap waktu tercepat (istilah F1: gap ke pole), dalam persen.",
           banding=b.persen(mobil["GapRataPersen"].mean() / 100, gap_lalu, des=2), hero=True)
-    kartu(sel["32"], "3.2", "Hubungan kecepatan–poin", kalimat_korelasi(kor),
-          f'{ket_korelasi(kor)} · korelasi {angka(kor, 2).replace("-", "−")}',
-          "Korelasi peringkat antara selisih ke waktu tercepat dan poin, dari −1 sampai 1. Mendekati −1 = makin cepat mobilnya, "
-          "makin banyak poinnya (tanda minus di sini bukan berarti buruk). Menunjukkan hubungan, bukan sebab-akibat.",
-          teks=True, banding=b.netral(angka(kor_lalu, 2).replace("-", "−")))
+    kartu(sel["32"], "3.2", "Kecepatan vs poin", f"{kekuatan_korelasi(kor)} dari 1", ket_kartu_korelasi(kor),
+          info_korelasi(kor), banding=b.netral(f"{kekuatan_korelasi(kor_lalu)} dari 1"))
 
     pita("1 · Tren poin", "Siapa yang paling unggul, dan bagaimana perubahannya?", "trofi",
          sel["11"].html, sel["12"].html,
@@ -1247,10 +1257,9 @@ def halaman_kecepatan():
     kartu(k1, "3.1", f"Selisih ke waktu tercepat ({siapa})", persen(pilih["GapRataPersen"].mean() / 100, 2), "makin kecil, makin cepat",
           "Rata-rata selisih waktu kualifikasi terbaik mobil terhadap waktu tercepat (istilah F1: gap ke pole), dalam persen.", sorot=bool(ctx["tim"]),
           banding=b.persen(pilih["GapRataPersen"].mean() / 100, gap_lalu, des=2, catatan=nama_lalu))
-    kartu(k2, "3.2", "Hubungan kecepatan–poin", kalimat_korelasi(kor),
-          f'{ket_korelasi(kor)} · korelasi {angka(kor, 2).replace("-", "−")} (semua tim)',
-          "Dihitung untuk semua tim, dari −1 sampai 1. Mendekati −1 = makin cepat mobilnya, makin banyak poinnya "
-          "(tanda minus di sini bukan berarti buruk). Bukan bukti sebab-akibat.", teks=True, banding=b.netral(angka(kor_lalu, 2).replace("-", "−")))
+    kartu(k2, "3.2", "Kecepatan vs poin", f"{kekuatan_korelasi(kor)} dari 1", ket_kartu_korelasi(kor) + " (semua tim)",
+          info_korelasi(kor) + " Selalu dihitung untuk semua tim.",
+          banding=b.netral(f"{kekuatan_korelasi(kor_lalu)} dari 1"))
     kartu(k3, "3.3", "Lebih baik dari kecepatannya", f'{(pilih["SelisihPeringkat"] > 0).sum()} mobil',
           f"dari {len(pilih)} mobil", "Mobil yang peringkat poinnya lebih baik daripada peringkat kecepatannya.")
     kartu(k4, "3.4", "Lebih buruk dari kecepatannya", f'{(pilih["SelisihPeringkat"] < 0).sum()} mobil',
@@ -1408,7 +1417,7 @@ PANDUAN = """
 - **Kualifikasi**: sesi menentukan urutan start berdasarkan waktu satu lap tercepat.
 - **Pole**: waktu tercepat di kualifikasi.
 - **Selisih ke waktu tercepat** (istilah F1: *gap ke pole*): selisih waktu kualifikasi terbaik sebuah mobil terhadap waktu tercepat, dalam persen. Makin kecil = makin cepat.
-- **Korelasi**: ukuran hubungan dua hal, dari −1 sampai 1. Mendekati −1 di sini berarti makin cepat mobilnya, makin banyak poinnya, jadi tanda minus **bukan** berarti buruk. Hubungan **bukan** berarti sebab-akibat.
+- **Kecepatan vs poin (korelasi)**: kekuatan hubungan antara kecepatan mobil dan poinnya, skala 0 sampai 1. Makin dekat ke 1, makin konsisten mobil yang lebih cepat juga meraih poin lebih banyak (nilai korelasi aslinya bertanda minus karena selisih waktu yang kecil berpasangan dengan poin yang besar; tanda itu **bukan** berarti buruk). Hubungan **bukan** berarti sebab-akibat.
 - **Mobil**: satu tim pada satu musim (setiap musim tim memakai mobil baru).
 - **Grup tim**: tim yang berganti nama digabung: Alfa Romeo → Sauber; AlphaTauri dan RB F1 Team → Racing Bulls.
 - **Pembanding**: bila satu musim dipilih, kartu KPI menampilkan perbandingan dengan musim sebelumnya. "Membaik" berarti lebih baik bagi tim (misalnya tidak finis lebih jarang, mobil lebih cepat).

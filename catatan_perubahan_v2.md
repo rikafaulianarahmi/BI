@@ -94,3 +94,5 @@ Pengujian otomatis lewat browser (lebar 1280, 1366, 1440, 1920; musim Semua dan 
 | D16 | Tulisan petunjuk "Arahkan kursor…" pada kartu insight dihapus |
 | D17 | Waktu "Data diperbarui" dan sumber data dipindah dari kepala setiap halaman ke bagian bawah panel kiri |
 | D18 | Kartu KPI pertama tiap analisis menjadi kartu utama (latar gelap bergradasi merah, angka putih) |
+| D19 | Kartu KPI 3.2 (lanjutan M06): judul dipendekkan menjadi "Kecepatan vs poin" (sebelumnya terpotong "kecepatan–" / "poin"); nilai utama kini berupa angka kekuatan hubungan "0,93 dari 1" (nilai mutlak korelasi Spearman), arah hubungan tetap dijelaskan dengan kalimat di keterangan; nilai asli bertanda minus tetap disebut di tooltip ⓘ; teks insight dan Panduan disesuaikan agar angkanya konsisten |
+| D20 | Keamanan tampilan: judul dan keterangan kartu KPI kini di-escape sebelum ditampilkan sebagai HTML (nama tim dari database tidak dapat menyisipkan HTML) |

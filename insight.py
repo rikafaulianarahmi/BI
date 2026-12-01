@@ -71,6 +71,12 @@ def korelasi_peringkat(mobil):
     return mobil["GapRataPersen"].rank(method="min").corr(mobil["TotalPoin"].rank(method="min"))
 
 
+def kekuatan_korelasi(k):
+    """Kekuatan hubungan untuk ditampilkan (0-1, tanpa tanda). Arah hubungan dijelaskan dengan kalimat, karena
+    tanda minus pada korelasi kecepatan-poin mudah dikira 'buruk' (temuan M06)."""
+    return "-" if k is None or pd.isna(k) else angka(abs(k), 2)
+
+
 def ket_korelasi(k):
     if k is None or pd.isna(k):
         return "data belum cukup"
@@ -221,7 +227,8 @@ def insight_kecepatan(mobil):
     k = korelasi_peringkat(mobil)
     n = len(mobil)
     dekat = int((mobil["SelisihPeringkat"].abs() <= 1).sum())
-    terjadi = (f"Korelasi peringkat kecepatan kualifikasi dan poin {minus(angka(k, 2))} ({ket_korelasi(k)}). "
+    terjadi = (f"Kekuatan hubungan peringkat kecepatan kualifikasi dan peringkat poin {kekuatan_korelasi(k)} dari "
+               f"maksimal 1 ({ket_korelasi(k)}): makin cepat mobilnya, makin banyak poinnya. "
                f"{dekat} dari {n} mobil ({persen(dekat / n, 0)}) memiliki peringkat poin yang sama atau hanya "
                f"berbeda satu posisi dari peringkat kecepatannya.")
     mengapa = ("Penjelasan yang paling mungkin: mobil yang cepat di kualifikasi mendapat posisi start lebih depan sehingga "
