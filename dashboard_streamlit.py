@@ -987,9 +987,23 @@ def halaman_keandalan():
         judul_grup("Tim mana yang paling sering tidak finis?",
                    "Persentase hasil tidak finis per tim, menurut penyebab. <b>Klik batang</b> untuk menyorot tim; "
                    "tim yang disorot diberi tanda ▶ dan garis tepi hitam.")
+        # perbaikan M08: urutan bisa dipilih per penyebab; penyebab terpilih digambar paling kiri agar mudah dibandingkan
+        urut_menurut = st.segmented_control("Urutkan menurut", ["Total tidak finis", "Mobil rusak", "Insiden"],
+                                            default="Total tidak finis", key="urut_andal",
+                                            help="Urutkan tim menurut total tidak finis atau menurut satu penyebab.") \
+            or "Total tidak finis"
         k2 = komposisi_tidak_finis(hasil_semua, "NamaTim")
         k2["Tim"] = k2["NamaTim"].map(lambda n: f"▶ {n}" if n == ctx["tim"] else n)
-        urut = (k2.groupby("Tim")["persen"].sum().sort_values(ascending=False).index.tolist())
+        total = k2.groupby("Tim")["persen"].sum()
+        if urut_menurut == "Total tidak finis":
+            kunci = total
+        else:
+            kunci = k2[k2["Penyebab"] == urut_menurut].groupby("Tim")["persen"].sum().reindex(total.index, fill_value=0)
+            k2["Urutan"] = k2["Penyebab"].map(
+                {urut_menurut: 0, **{p: i + 1 for i, p in enumerate(x for x in ["Mobil rusak", "Insiden", "Lainnya"]
+                                                                if x != urut_menurut)}})
+        urut = (pd.DataFrame({"kunci": kunci, "total": total}).sort_values(["kunci", "total"], ascending=False)
+                .index.tolist())
         hover = param_hover("hover_andal", "NamaTim")
         if ctx["tim"]:
             tepi = alt.condition(alt.datum.NamaTim == ctx["tim"], alt.value(HITAM), alt.value("transparent"))
