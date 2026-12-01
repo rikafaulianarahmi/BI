@@ -135,18 +135,22 @@ st.markdown(f"""
              margin-bottom:8px;}}
 .mp-ins .hd .mp-ikon {{margin-right:0;}}
 .mp-ins .utk {{font-size:12px; font-weight:400; color:{TEKS2}; background:#F4F4F6; border-radius:999px; padding:1px 9px;}}
-.mp-ins .gr {{display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:10px 18px;}}
-.mp-ins .it .lb {{font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:{TEKS2};
-                 margin-bottom:2px;}}
-.mp-ins .it .tx {{font-size:13px; line-height:1.45; color:{HITAM};}}
-.mp-ins .it.rek {{background:#FDF2F1; border-radius:6px; padding:6px 9px; margin:-6px -9px;}}
+/* Kotak insight: ukuran semua kotak sama; teks panjang dibaca dengan menggulir di dalam kotak (perbaikan M02,
+   komentar SUS R01, R17, R19). Judul kotak tetap terlihat saat digulir. */
+.mp-ins .gr {{display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:12px;}}
+@media (max-width: 1150px) {{ .mp-ins .gr {{grid-template-columns:repeat(2, minmax(0, 1fr));}} }}
+.mp-ins .it {{background:#F7F7F9; border:1px solid #ECECF0; border-radius:8px; padding:0 12px 10px 12px; height:136px;
+             overflow-y:auto; box-sizing:border-box; scrollbar-width:thin; scrollbar-color:#C9C9D0 transparent;}}
+.mp-ins .it::-webkit-scrollbar {{width:6px;}}
+.mp-ins .it::-webkit-scrollbar-thumb {{background:#C9C9D0; border-radius:3px;}}
+.mp-ins .it .lb {{position:sticky; top:0; background:inherit; padding:9px 0 4px 0; font-size:11.5px; font-weight:700;
+                 letter-spacing:.06em; text-transform:uppercase; color:{TEKS2};}}
+.mp-ins .it .tx {{font-size:13px; line-height:1.5; color:{HITAM};}}
+.mp-ins .it.rek {{background:#FDF2F1; border-color:#F6D5D2;}}
 .mp-ins .it.rek .lb {{color:#B00500;}}
-.mp-ins details {{margin-top:10px; border-top:1px dotted #D6D6DB; padding-top:8px;}}
-.mp-ins summary {{cursor:pointer; color:{ABU_TUA}; font-size:12.5px; font-weight:600; list-style-position:inside;}}
-.mp-ins summary:hover {{color:{HITAM};}}
-.mp-ins details[open] summary {{margin-bottom:10px;}}
 .mp-ins.ringkas {{padding:10px 12px; margin:6px 0 4px 0;}}
 .mp-ins.ringkas .gr {{grid-template-columns:1fr; gap:8px;}}
+.mp-ins.ringkas .it {{height:118px;}}
 .mp-sumber {{color:{TEKS2}; font-size:12px; margin:2px 0 10px 0;}}
 .mp-sumber code {{font-size:11.5px; color:{ABU_TUA}; background:#ECECF0; padding:0 4px; border-radius:3px;}}
 </style>
@@ -469,23 +473,18 @@ LABEL_INSIGHT = [("terjadi", "Apa yang terjadi"), ("mengapa", "Mengapa"), ("damp
 
 def kotak_insight(d, ringkas=False):
     """Panel insight berpola UAS: apa yang terjadi -> mengapa -> dampak -> rekomendasi (kalimat dibentuk dari data).
-    Perbaikan M02 (teks terlalu panjang): yang langsung tampil hanya 'apa yang terjadi' dan 'rekomendasi';
-    'mengapa' dan 'dampak' dilipat dan dibuka dengan satu klik. ringkas=True (Ringkasan): hanya 'apa yang terjadi'
-    yang tampil; 'rekomendasi' dilipat."""
+    Perbaikan M02 dan komentar SUS (R01, R17, R19): setiap bagian berada di kotak berukuran sama; teks yang panjang
+    dibaca dengan menggulir di dalam kotak, sehingga panel tidak memanjang dan antarkotak tidak timpang.
+    ringkas=True (Ringkasan): hanya 'apa yang terjadi' dan 'rekomendasi'."""
     if not d:
         return
-
-    def blok(kunci):
-        return "".join(f'<div class="it{" rek" if k == "rekomendasi" else ""}"><div class="lb">{lb}</div>'
-                       f'<div class="tx">{escape(d[k])}</div></div>' for k, lb in LABEL_INSIGHT if k in kunci)
-    tampil, lipat = (("terjadi",), ("rekomendasi",)) if ringkas else (("terjadi", "rekomendasi"), ("mengapa", "dampak"))
-    teks_lipat = "Lihat rekomendasi" if ringkas else "Lihat alasan dan dampaknya"
+    kunci = ("terjadi", "rekomendasi") if ringkas else tuple(k for k, _ in LABEL_INSIGHT)
+    isi = "".join(f'<div class="it{" rek" if k == "rekomendasi" else ""}"><div class="lb">{lb}</div>'
+                  f'<div class="tx">{escape(d[k])}</div></div>' for k, lb in LABEL_INSIGHT if k in kunci)
     kepala_ = (f'{ikon_svg("lampu", 18)}<span>{"Insight" if ringkas else "Insight dan rekomendasi"}</span>'
                + ("" if ringkas else f'<span class="utk">Untuk: {escape(d["untuk"])}</span>'))
     st.markdown(f'<div class="mp-ins{" ringkas" if ringkas else ""}"><div class="hd">{kepala_}</div>'
-                f'<div class="gr">{blok(tampil)}</div>'
-                f'<details><summary>{teks_lipat}</summary><div class="gr">{blok(lipat)}</div></details></div>',
-                unsafe_allow_html=True)
+                f'<div class="gr">{isi}</div></div>', unsafe_allow_html=True)
 
 
 def unduh(df, nama_berkas, key):
@@ -1185,7 +1184,7 @@ PANDUAN = """
 - **Sorot tim**: pilih tim di daftar, atau **klik** garis/batang/titik tim pada grafik. **Klik dua kali** pada grafik untuk membatalkan.
 - **Arahkan kursor** ke grafik untuk melihat angka, dan ke ikon ⓘ untuk definisi angka di kartu.
 - **Kartu = KPI.** Kode *x.y*: *x* = nomor analisis (1 Tren poin, 2 Keandalan, 3 Kecepatan vs hasil), *y* = urutan. Halaman analisis memuat 4 KPI; *Ringkasan* memuat KPI x.1 dan x.2; *Detail tim* memuat KPI yang sama untuk satu tim.
-- **Insight dan rekomendasi**: kalimat otomatis dari angka yang sedang tampil, berpola *apa yang terjadi → mengapa → dampak → rekomendasi*. *Mengapa* dan *dampak* dibuka dengan klik **Lihat alasan dan dampaknya**. Kalimat ikut berubah bila filter diubah.
+- **Insight dan rekomendasi**: kalimat otomatis dari angka yang sedang tampil, berpola *apa yang terjadi → mengapa → dampak → rekomendasi*. Teks yang panjang dibaca dengan **menggulir di dalam kotaknya**. Kalimat ikut berubah bila filter diubah.
 - **Sumber** di bawah grafik = tabel data mart asal angka. **Unduh data (CSV)** menyimpan data yang sedang tampil.
 - **Tombol pilihan di atas grafik** (misalnya *Total poin / Peringkat tim*) mengganti tampilan grafik tanpa mengubah filter.
 - **Juara tiap musim** (Ringkasan): bingkai merah menandai musim yang sedang ditampilkan; bila *Semua* dipilih, semua musim berbingkai merah.
