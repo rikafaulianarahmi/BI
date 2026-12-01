@@ -607,7 +607,7 @@ def posisi_label(akhir, metrik, semua=False, n_atas=4):
         a = a[a["Sorot"] | (a.index < n_atas)].reset_index(drop=True)
     nilai = a[metrik].astype(float).tolist()
     if metrik == "TotalPoin" and nilai:
-        jarak = max(float(akhir[metrik].max()), 1.0) * 0.045
+        jarak = max(float(akhir[metrik].max()), 1.0) * 0.06
         y = []
         for v in nilai:                                   # dari atas ke bawah: jaga jarak minimum
             y.append(v if not y else min(v, y[-1] - jarak))
