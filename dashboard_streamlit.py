@@ -135,6 +135,10 @@ st.markdown(f"""
 .mp-ins .it .tx {{font-size:13px; line-height:1.45; color:{HITAM};}}
 .mp-ins .it.rek {{background:#FDF2F1; border-radius:6px; padding:6px 9px; margin:-6px -9px;}}
 .mp-ins .it.rek .lb {{color:#B00500;}}
+.mp-ins details {{margin-top:10px; border-top:1px dotted #D6D6DB; padding-top:8px;}}
+.mp-ins summary {{cursor:pointer; color:{ABU_TUA}; font-size:12.5px; font-weight:600; list-style-position:inside;}}
+.mp-ins summary:hover {{color:{HITAM};}}
+.mp-ins details[open] summary {{margin-bottom:10px;}}
 .mp-ins.ringkas {{padding:10px 12px; margin:6px 0 4px 0;}}
 .mp-ins.ringkas .gr {{grid-template-columns:1fr; gap:8px;}}
 .mp-sumber {{color:{TEKS2}; font-size:12px; margin:2px 0 10px 0;}}
@@ -458,16 +462,23 @@ LABEL_INSIGHT = [("terjadi", "Apa yang terjadi"), ("mengapa", "Mengapa"), ("damp
 
 def kotak_insight(d, ringkas=False):
     """Panel insight berpola UAS: apa yang terjadi -> mengapa -> dampak -> rekomendasi (kalimat dibentuk dari data).
-    ringkas=True (Ringkasan): hanya 'apa yang terjadi' dan 'rekomendasi'."""
+    Perbaikan M02 (teks terlalu panjang): yang langsung tampil hanya 'apa yang terjadi' dan 'rekomendasi';
+    'mengapa' dan 'dampak' dilipat dan dibuka dengan satu klik. ringkas=True (Ringkasan): hanya 'apa yang terjadi'
+    yang tampil; 'rekomendasi' dilipat."""
     if not d:
         return
-    bagian = [x for x in LABEL_INSIGHT if not ringkas or x[0] in ("terjadi", "rekomendasi")]
-    isi = "".join(f'<div class="it{" rek" if k == "rekomendasi" else ""}"><div class="lb">{lb}</div>'
-                  f'<div class="tx">{escape(d[k])}</div></div>' for k, lb in bagian)
+
+    def blok(kunci):
+        return "".join(f'<div class="it{" rek" if k == "rekomendasi" else ""}"><div class="lb">{lb}</div>'
+                       f'<div class="tx">{escape(d[k])}</div></div>' for k, lb in LABEL_INSIGHT if k in kunci)
+    tampil, lipat = (("terjadi",), ("rekomendasi",)) if ringkas else (("terjadi", "rekomendasi"), ("mengapa", "dampak"))
+    teks_lipat = "Lihat rekomendasi" if ringkas else "Lihat alasan dan dampaknya"
     kepala_ = (f'{ikon_svg("lampu", 18)}<span>{"Insight" if ringkas else "Insight dan rekomendasi"}</span>'
                + ("" if ringkas else f'<span class="utk">Untuk: {escape(d["untuk"])}</span>'))
     st.markdown(f'<div class="mp-ins{" ringkas" if ringkas else ""}"><div class="hd">{kepala_}</div>'
-                f'<div class="gr">{isi}</div></div>', unsafe_allow_html=True)
+                f'<div class="gr">{blok(tampil)}</div>'
+                f'<details><summary>{teks_lipat}</summary><div class="gr">{blok(lipat)}</div></details></div>',
+                unsafe_allow_html=True)
 
 
 def unduh(df, nama_berkas, key):
@@ -1130,7 +1141,7 @@ PANDUAN = """
 - **Sorot tim**: pilih tim di daftar, atau **klik** garis/batang/titik tim pada grafik. **Klik dua kali** pada grafik untuk membatalkan.
 - **Arahkan kursor** ke grafik untuk melihat angka, dan ke ikon ⓘ untuk definisi angka di kartu.
 - **Kartu = KPI.** Kode *x.y*: *x* = nomor analisis (1 Tren poin, 2 Keandalan, 3 Kecepatan vs hasil), *y* = urutan. Halaman analisis memuat 4 KPI; *Ringkasan* memuat KPI x.1 dan x.2; *Detail tim* memuat KPI yang sama untuk satu tim.
-- **Insight dan rekomendasi**: kalimat otomatis dari angka yang sedang tampil, berpola *apa yang terjadi → mengapa → dampak → rekomendasi*. Kalimat ikut berubah bila filter diubah.
+- **Insight dan rekomendasi**: kalimat otomatis dari angka yang sedang tampil, berpola *apa yang terjadi → mengapa → dampak → rekomendasi*. *Mengapa* dan *dampak* dibuka dengan klik **Lihat alasan dan dampaknya**. Kalimat ikut berubah bila filter diubah.
 - **Sumber** di bawah grafik = tabel data mart asal angka. **Unduh data (CSV)** menyimpan data yang sedang tampil.
 - **Tombol pilihan di atas grafik** (misalnya *Total poin / Peringkat tim*) mengganti tampilan grafik tanpa mengubah filter.
 - **Juara tiap musim** (Ringkasan): bingkai merah menandai musim yang sedang dipilih.
