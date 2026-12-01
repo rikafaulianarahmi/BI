@@ -1088,15 +1088,21 @@ def halaman_detail():
 
     c1, c2 = st.columns([2, 3], gap="large")
     with c1:
-        judul_grup("Poin per musim", "Angka di atas batang = peringkat tim pada musim itu (1 = juara).")
+        judul_grup("Poin per musim", "Merah = musim dengan poin terbanyak. Angka di atas batang = peringkat tim "
+                   "pada musim itu (1 = juara).")
         data = tim.copy()
         data["PoinTeks"] = data["TotalPoin"].map(angka)
-        data["Label"] = "P" + data["PeringkatTim"].astype(int).astype(str)
+        data["Label"] = data["PeringkatTim"].astype(int).astype(str)
+        # perbaikan M05: batang dibedakan warnanya; merah = musim terbaik tim ini, hitam = musim lain
+        data["Musim"] = data["TotalPoin"].eq(data["TotalPoin"].max()).map({True: "Musim terbaik", False: "Musim lain"})
         x = alt.X("Tahun:O", title=None, axis=alt.Axis(labelAngle=0))
         y = alt.Y("TotalPoin:Q", axis=sumbu("Total poin"), scale=alt.Scale(domain=[0, max(data["TotalPoin"].max() * 1.15, 1)]))
-        batang = alt.Chart(data).mark_bar(color=HITAM, size=36, cornerRadiusEnd=3).encode(
-            x=x, y=y, tooltip=[alt.Tooltip("Tahun:O", title="Musim"), alt.Tooltip("PoinTeks:N", title="Poin"),
-                               alt.Tooltip("Label:N", title="Peringkat")])
+        batang = alt.Chart(data).mark_bar(size=36, cornerRadiusEnd=3).encode(
+            x=x, y=y,
+            color=alt.Color("Musim:N", scale=alt.Scale(domain=["Musim terbaik", "Musim lain"], range=[MERAH, HITAM]),
+                            title=None),
+            tooltip=[alt.Tooltip("Tahun:O", title="Musim"), alt.Tooltip("PoinTeks:N", title="Poin"),
+                     alt.Tooltip("Label:N", title="Peringkat")])
         teks = alt.Chart(data).mark_text(dy=-9, color=ABU_TUA, fontWeight="bold").encode(x=x, y=y, text="Label:N")
         tampilkan(batang + teks, 300)
         sumber("mart.mart_poin_tim")
