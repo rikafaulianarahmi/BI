@@ -67,3 +67,16 @@ Pengujian tahap 3: dashboard lokal (localhost:8501) dibuka lewat browser pada 14
 | D4 | Latar halaman bergradasi merah–putih; kepala halaman bergradasi gelap–merah; panel kiri bergradasi; kartu KPI, panel insight, kartu juara, grafik, dan tabel bergaya kartu putih berbayang dengan sudut membulat; kartu yang disorot berlatar merah sangat muda |
 
 Warna data tidak berubah (merah = sorotan, hitam = data utama, abu-abu = pembanding). Pengujian: dashboard lokal dibuka lewat browser pada 1440×900 dan 800×500; tidak ada error di console.
+
+## Tahap 5 (1 Des 2026) — perbaikan tata letak dan kartu insight bolak-balik
+
+| No | Perubahan |
+|----|-----------|
+| D5 | Gradasi latar juga dipasang pada bilah atas (keduanya menempel pada layar), sehingga bagian atas halaman tidak tampak terpotong |
+| D6 | Kartu grafik dipasang pada wadah luar grafik, sehingga lebar grafik dihitung dari ruang di dalam kartu dan grafik tidak keluar dari kotaknya |
+| D7 | Panel insight menjadi kartu bolak-balik (flip card): sisi depan = insight (Ringkasan: apa yang terjadi; halaman analisis: apa yang terjadi, mengapa, dampak), sisi belakang = rekomendasi; kartu berbalik saat kursor diarahkan atau kartu difokus/disentuh. Menggantikan kotak bergulir (M02) atas permintaan peneliti |
+| D8 | Ringkasan: judul, kartu KPI, dan catatan ketiga analisis disusun dalam satu grid, lalu grafik, lalu kartu insight dalam satu grid, sehingga semua kartu sejajar pada setiap lebar layar dan setiap pilihan musim |
+| D9 | Keandalan, Kecepatan vs hasil, dan Tren poin disusun per baris (judul, pilihan, grafik) sehingga grafik kiri dan kanan sejajar; kedua grafik Keandalan dibuat sama tinggi. Tab pertama Tren poin kini berisi grafik tren tim dan pembalap teratas ("Tren poin tim dan pembalap") |
+| D10 | Tabel peringkat kecepatan vs poin dan tabel pembalap di Detail tim: lebar kolom tetap agar semua kolom muat tanpa gulir ke samping |
+
+Pengujian otomatis lewat browser (lebar 1280, 1366, 1440, 1920; musim Semua dan 2023; kelima halaman): tidak ada grafik yang keluar dari kartunya, tidak ada elemen yang melewati lebar halaman, tidak ada isi kartu KPI yang meluap, tidak ada tabel yang bergulir ke samping, tidak ada error Python; kartu KPI, kartu insight, dan grafik pada satu baris memiliki posisi atas yang sama.
