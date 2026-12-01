@@ -39,16 +39,28 @@ def pulihkan(folder_backup, file_backup=None):
         raise RuntimeError(f"File {sumber.name} tidak lengkap (dw {n_dw}/9, mart {n_mart}/4); pilih file lain dengan --file")
     log.info("File backup valid: %s (data %d tabel dw + %d tabel mart)", sumber, n_dw, n_mart)
 
+    # Kondisi saat ini ditulis dulu ke file sementara dan baru diberi nama "sebelum_pulih" SETELAH pemulihan berhasil.
+    # Dengan begitu file sebelum_pulih.dump tetap bisa dipakai sebagai sumber (--file) tanpa tertimpa sebelum dibaca.
     cadangan = folder_backup / "mypit_dw_sebelum_pulih.dump"
-    p = subprocess.run([pg.cari_program("pg_dump"), "-Fc", "-f", str(cadangan)], capture_output=True, env=pg.lingkungan())
-    if p.returncode == 0:
-        log.info("Kondisi database saat ini disimpan dulu sebagai %s", cadangan.name)
+    sementara = folder_backup / "mypit_dw_sebelum_pulih.tmp"
+    p = subprocess.run([pg.cari_program("pg_dump"), "-Fc", "-f", str(sementara)], capture_output=True, env=pg.lingkungan())
+    ada_cadangan = p.returncode == 0
+    if ada_cadangan:
+        log.info("Kondisi database saat ini dicadangkan dulu (disimpan sebagai %s bila pemulihan berhasil)", cadangan.name)
     else:
         log.warning("Kondisi saat ini tidak bisa dicadangkan (database mungkin rusak); pemulihan dilanjutkan")
 
     p = subprocess.run([pg.cari_program("pg_restore"), "--clean", "--if-exists", "--single-transaction",
                         "--exit-on-error", "-d", pg.KONFIG["dbname"], str(sumber)], capture_output=True, env=pg.lingkungan())
-    pg.periksa_hasil(p, "pg_restore")
+    try:
+        pg.periksa_hasil(p, "pg_restore")
+    except Exception:
+        # Pemulihan gagal: database tidak berubah (satu transaksi), file sebelum_pulih lama tidak disentuh
+        if sementara.exists():
+            sementara.unlink()
+        raise
+    if ada_cadangan:
+        sementara.replace(cadangan)
     n = pg.nilai("SELECT count(*) FROM dw.fact_results")
     log.info("PEMULIHAN SELESAI dari %s (dw.fact_results: %s baris)", sumber.name, n)
     return sumber
