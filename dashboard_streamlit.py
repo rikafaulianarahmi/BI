@@ -42,8 +42,14 @@ FOLDER = Path(__file__).resolve().parent
 PALET_KATEGORI = ["#15151E", "#2F6FED", "#F2A900", "#8C8C96"]   # dipakai bila titik diwarnai menurut pemasok mesin
 TANPA = "(tanpa pembanding)"
 PALET_PEMBALAP = [MERAH, HITAM, "#2F6FED", "#F2A900", "#8C8C96", "#1B9E77", "#7B3FE4", "#D95F02", "#66A61E", "#A6761D"]
-# Mode "Warna per tim" pada grafik tren (perbaikan M01): satu warna per tim; urutan mengikuti poin musim terakhir.
-PALET_TIM = ["#1F77B4", "#FF7F0E", "#2CA02C", "#D62728", "#9467BD", "#8C564B", "#E377C2", "#7F7F7F", "#BCBD22", "#17BECF"]
+# Mode "Warna per tim" pada grafik tren (perbaikan M01, permintaan evaluator E2): warna mendekati warna identitas
+# tiap tim. Tim yang warnanya mirip dibedakan dengan nada: Red Bull biru tua, Racing Bulls biru keunguan,
+# Williams biru muda; Aston Martin hijau tua, Sauber hijau terang. Nilai heksadesimal adalah perkiraan warna livery.
+WARNA_TIM = {
+    "Red Bull": "#1B2B6B", "Racing Bulls": "#6E7DF2", "Williams": "#3FB5F0",
+    "Ferrari": "#DC0000", "McLaren": "#FF8000", "Mercedes": "#00A19C",
+    "Aston Martin": "#00594F", "Sauber": "#3DCB3D", "Alpine F1 Team": "#F25CA2", "Haas F1 Team": "#7A7F85",
+}
 AVATAR_KARTU = {"Tim teratas": "tim", "Pembalap teratas": "pembalap", "Kemenangan terbanyak (tim)": "tim"}
 # Kode KPI "x.y": x = nomor analisis (1 Tren poin, 2 Keandalan, 3 Kecepatan vs hasil), y = urutan KPI.
 # Tiap halaman analisis memuat 4 KPI; Ringkasan memuat KPI x.1 dan x.2; Detail tim memakai KPI yang sama untuk satu tim.
@@ -648,7 +654,7 @@ def grafik_tren(tim, sorot_grup, label=True, metrik="TotalPoin", warna_tim=False
     y = sumbu_y(metrik)
     urut_tim = akhir.sort_values(metrik, ascending=(metrik != "TotalPoin"))["GrupTim"].tolist()
     urut_tim += sorted(set(data["GrupTim"]) - set(urut_tim))
-    skala_tim = alt.Scale(domain=urut_tim, range=(PALET_TIM * 2)[:len(urut_tim)])
+    skala_tim = alt.Scale(domain=urut_tim, range=[WARNA_TIM.get(t, ABU_TUA) for t in urut_tim])
     if warna_tim:
         warna = alt.Color("GrupTim:N", scale=skala_tim, legend=None)
     else:
@@ -656,7 +662,7 @@ def grafik_tren(tim, sorot_grup, label=True, metrik="TotalPoin", warna_tim=False
     garis = alt.Chart(data).mark_line(point=alt.OverlayMarkDef(size=60, filled=True)).encode(
         x=x, y=y, detail="Segmen:N",
         color=warna,
-        strokeWidth=alt.condition(hover, alt.value(4.5), alt.value(1.6)),
+        strokeWidth=alt.condition(hover, alt.value(4.5), alt.value(2.4 if warna_tim else 1.6)),
         order=alt.Order("Sorot:N"),
         tooltip=[alt.Tooltip("GrupTim:N", title="Tim"), alt.Tooltip("Tahun:O", title="Musim"),
                  alt.Tooltip("NilaiTeks:N", title=judul_nilai)],
@@ -876,7 +882,8 @@ def halaman_tren():
                 mode_warna = st.segmented_control(
                     "Warna garis", ["Sorotan", "Warna per tim"], default="Sorotan", key="warna_tren",
                     help="Sorotan: merah = tim disorot, abu-abu = tim lain, nama empat tim teratas di ujung garis. "
-                         "Warna per tim: setiap tim punya warna dan nama sendiri.") or "Sorotan"
+                         "Warna per tim: setiap tim memakai warna identitasnya; tim berwarna mirip dibedakan "
+                         "dengan nada (misalnya Red Bull biru tua, Williams biru muda).") or "Sorotan"
             tampilkan(grafik_tren(tim, sorot, metrik="TotalPoin" if tampilan == "Total poin" else "PeringkatTim",
                                   warna_tim=mode_warna == "Warna per tim"), 380,
                       key="t_tren", pilih=klik_tim("t_tren", "GrupTim", ctx["grup_ke_tim"]))
