@@ -42,6 +42,8 @@ FOLDER = Path(__file__).resolve().parent
 PALET_KATEGORI = ["#15151E", "#2F6FED", "#F2A900", "#8C8C96"]   # dipakai bila titik diwarnai menurut pemasok mesin
 TANPA = "(tanpa pembanding)"
 PALET_PEMBALAP = [MERAH, HITAM, "#2F6FED", "#F2A900", "#8C8C96", "#1B9E77", "#7B3FE4", "#D95F02", "#66A61E", "#A6761D"]
+# Mode "Warna per tim" pada grafik tren (perbaikan M01): satu warna per tim; urutan mengikuti poin musim terakhir.
+PALET_TIM = ["#1F77B4", "#FF7F0E", "#2CA02C", "#D62728", "#9467BD", "#8C564B", "#E377C2", "#7F7F7F", "#BCBD22", "#17BECF"]
 AVATAR_KARTU = {"Tim teratas": "tim", "Pembalap teratas": "pembalap", "Kemenangan terbanyak (tim)": "tim"}
 # Kode KPI "x.y": x = nomor analisis (1 Tren poin, 2 Keandalan, 3 Kecepatan vs hasil), y = urutan KPI.
 # Tiap halaman analisis memuat 4 KPI; Ringkasan memuat KPI x.1 dan x.2; Detail tim memakai KPI yang sama untuk satu tim.
@@ -573,9 +575,29 @@ WARNA_PENYEBAB = alt.Scale(domain=["Mobil rusak", "Insiden", "Lainnya"], range=[
 
 
 # ---------------------------------------------------------------- grafik
-def grafik_tren(tim, sorot_grup, label=True, metrik="TotalPoin"):
+def posisi_label(akhir, metrik, semua=False, n_atas=4):
+    """Label nama tim di ujung garis (perbaikan M01). Default: tim disorot + n_atas tim teratas musim terakhir;
+    semua=True: semua tim. Posisi vertikal label digeser seperlunya agar tidak saling menumpuk."""
+    a = akhir.sort_values(metrik, ascending=(metrik != "TotalPoin")).reset_index(drop=True)
+    if not semua:
+        a = a[a["Sorot"] | (a.index < n_atas)].reset_index(drop=True)
+    nilai = a[metrik].astype(float).tolist()
+    if metrik == "TotalPoin" and nilai:
+        jarak = max(float(akhir[metrik].max()), 1.0) * 0.045
+        y = []
+        for v in nilai:                                   # dari atas ke bawah: jaga jarak minimum
+            y.append(v if not y else min(v, y[-1] - jarak))
+        for i in range(len(y) - 1, -1, -1):               # dari bawah ke atas: jangan di bawah nol
+            y[i] = max(y[i], 0.0) if i == len(y) - 1 else max(y[i], y[i + 1] + jarak)
+        nilai = y
+    return a.assign(LabelY=nilai)
+
+
+def grafik_tren(tim, sorot_grup, label=True, metrik="TotalPoin", warna_tim=False):
     """Garis per grup tim. metrik = TotalPoin (poin) atau PeringkatTim (peringkat; 1 di atas).
-    Nama tim disorot tampil di ujung garis; nama tim lain muncul di tooltip."""
+    warna_tim=False (mode Sorotan): merah = tim disorot, abu-abu = tim lain; nama tim disorot dan empat tim teratas
+    tampil di ujung garis, nama tim lain muncul saat kursor diarahkan ke garisnya.
+    warna_tim=True (mode Warna per tim): setiap tim satu warna dan semua nama tim tampil di ujung garis."""
     agregat = "sum" if metrik == "TotalPoin" else "min"
     data = (tim.groupby(["Tahun", "GrupTim"], as_index=False)[metrik].agg(agregat)
                .sort_values(["GrupTim", "Tahun"]))
@@ -589,25 +611,50 @@ def grafik_tren(tim, sorot_grup, label=True, metrik="TotalPoin"):
     hover = param_hover("hover_tren", "GrupTim")
     x = alt.X("Tahun:O", title=None, axis=alt.Axis(labelAngle=0), scale=alt.Scale(domain=rentang))
     if metrik == "TotalPoin":
-        y = alt.Y("TotalPoin:Q", axis=sumbu("Total poin"))
+        def sumbu_y(kolom):
+            return alt.Y(f"{kolom}:Q", axis=sumbu("Total poin"))
         judul_nilai = "Poin"
     else:
-        y = alt.Y("PeringkatTim:Q", scale=alt.Scale(reverse=True, nice=False, domain=[0.5, float(data[metrik].max()) + 0.5]),
-                  axis=alt.Axis(title="Peringkat tim (1 = juara)", tickMinStep=1, format="d"))
+        domain_y = [0.5, float(data[metrik].max()) + 0.5]
+
+        def sumbu_y(kolom):
+            return alt.Y(f"{kolom}:Q", scale=alt.Scale(reverse=True, nice=False, domain=domain_y),
+                         axis=alt.Axis(title="Peringkat tim (1 = juara)", tickMinStep=1, format="d"))
         judul_nilai = "Peringkat"
+    y = sumbu_y(metrik)
+    urut_tim = akhir.sort_values(metrik, ascending=(metrik != "TotalPoin"))["GrupTim"].tolist()
+    urut_tim += sorted(set(data["GrupTim"]) - set(urut_tim))
+    skala_tim = alt.Scale(domain=urut_tim, range=(PALET_TIM * 2)[:len(urut_tim)])
+    if warna_tim:
+        warna = alt.Color("GrupTim:N", scale=skala_tim, legend=None)
+    else:
+        warna = alt.condition("datum.Sorot", alt.value(MERAH), alt.value(KONTEKS))
     garis = alt.Chart(data).mark_line(point=alt.OverlayMarkDef(size=60, filled=True)).encode(
         x=x, y=y, detail="Segmen:N",
-        color=alt.condition("datum.Sorot", alt.value(MERAH), alt.value(KONTEKS)),
+        color=warna,
         strokeWidth=alt.condition(hover, alt.value(4.5), alt.value(1.6)),
         order=alt.Order("Sorot:N"),
         tooltip=[alt.Tooltip("GrupTim:N", title="Tim"), alt.Tooltip("Tahun:O", title="Musim"),
                  alt.Tooltip("NilaiTeks:N", title=judul_nilai)],
     ).add_params(hover, param_klik("GrupTim"))
-    label_sorot = alt.Chart(akhir).mark_text(align="left", dx=8, fontWeight="bold", color=MERAH).encode(
-        x=x, y=y, text="GrupTim:N").transform_filter("datum.Sorot")
     if not label:
         return garis
-    return alt.layer(garis, label_sorot).properties(padding={"left": 5, "top": 5, "bottom": 5, "right": 95})
+    lab = posisi_label(akhir, metrik, semua=warna_tim)
+    teks = dict(x=x, y=sumbu_y("LabelY"), text="GrupTim:N")
+    if warna_tim:
+        lapisan = [alt.Chart(lab).mark_text(align="left", dx=8, fontSize=11.5, fontWeight="bold").encode(
+            color=alt.Color("GrupTim:N", scale=skala_tim, legend=None), **teks)]
+    else:
+        sisa = akhir[~akhir["GrupTim"].isin(lab["GrupTim"])]
+        lapisan = [
+            alt.Chart(lab[~lab["Sorot"]]).mark_text(align="left", dx=8, fontSize=11.5, color=ABU_TUA).encode(**teks),
+            alt.Chart(lab[lab["Sorot"]]).mark_text(align="left", dx=8, fontSize=12, fontWeight="bold", color=MERAH)
+            .encode(**teks),
+            # nama tim yang belum berlabel muncul saat kursor diarahkan ke garisnya
+            alt.Chart(sisa).mark_text(align="left", dx=8, fontSize=11.5, fontWeight="bold", color=HITAM)
+            .encode(x=x, y=y, text="GrupTim:N").transform_filter({"param": "hover_tren", "empty": False}),
+        ]
+    return alt.layer(garis, *lapisan).properties(padding={"left": 5, "top": 5, "bottom": 5, "right": 115})
 
 
 def grafik_sebaran(mobil, sorot_tim=None, warna="Tim"):
@@ -788,14 +835,23 @@ def halaman_tren():
         tab_tren, tab_balapan = st.tabs(["Tren poin tim", "Perebutan juara balapan demi balapan"])
         with tab_tren:
             judul_grup("Bagaimana poin tim berubah dari musim ke musim?",
-                       f"Merah = {escape(sorot)}. Arahkan kursor ke titik untuk melihat nama tim dan poinnya. <b>Klik garis</b> untuk "
-                       "menyorot tim; klik dua kali untuk batal. Tim yang berganti nama digabung "
+                       f"Merah = {escape(sorot)}. Nama tim ada di ujung garis; arahkan kursor ke garis lain untuk melihat namanya, "
+                       "atau pilih <b>Warna per tim</b>. <b>Klik garis</b> untuk menyorot tim; klik dua kali untuk batal. "
+                       "Tim yang berganti nama digabung "
                        "(Alfa Romeo → Sauber; AlphaTauri dan RB F1 Team → Racing Bulls).")
-            tampilan = st.segmented_control("Tampilan grafik", ["Total poin", "Peringkat tim"], default="Total poin",
-                                            key="tampilan_tren",
-                                            help="Total poin = jumlah poin per musim. Peringkat tim = posisi tim di klasemen tiap musim.") \
-                or "Total poin"
-            tampilkan(grafik_tren(tim, sorot, metrik="TotalPoin" if tampilan == "Total poin" else "PeringkatTim"), 380,
+            ka, kb = st.columns(2, gap="small")
+            with ka:
+                tampilan = st.segmented_control("Tampilan grafik", ["Total poin", "Peringkat tim"], default="Total poin",
+                                                key="tampilan_tren",
+                                                help="Total poin = jumlah poin per musim. Peringkat tim = posisi tim di klasemen tiap musim.") \
+                    or "Total poin"
+            with kb:
+                mode_warna = st.segmented_control(
+                    "Warna garis", ["Sorotan", "Warna per tim"], default="Sorotan", key="warna_tren",
+                    help="Sorotan: merah = tim disorot, abu-abu = tim lain, nama empat tim teratas di ujung garis. "
+                         "Warna per tim: setiap tim punya warna dan nama sendiri.") or "Sorotan"
+            tampilkan(grafik_tren(tim, sorot, metrik="TotalPoin" if tampilan == "Total poin" else "PeringkatTim",
+                                  warna_tim=mode_warna == "Warna per tim"), 380,
                       key="t_tren", pilih=klik_tim("t_tren", "GrupTim", ctx["grup_ke_tim"]))
             sumber("mart.mart_poin_tim", "kolom TotalPoin dan PeringkatTim, dijumlahkan per GrupTim")
             tautan_detail(ctx)
