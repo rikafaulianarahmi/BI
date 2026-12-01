@@ -162,6 +162,64 @@ st.markdown(f"""
 </style>
 """, unsafe_allow_html=True)
 
+# ---------------------------------------------------------------- polesan desain v2 tahap 4 (permintaan peneliti)
+# Latar gradasi merah-putih, kartu dan grafik bergaya kartu putih berbayang, kepala halaman bergradasi gelap-merah,
+# panel kiri bergradasi, dan gaya jendela Panduan. Warna data (merah = sorotan) tidak berubah.
+st.markdown("""
+<style>
+[data-testid="stApp"] {
+  background:
+    radial-gradient(1300px 620px at 100% -10%, rgba(225,6,0,.30), rgba(225,6,0,0) 60%),
+    radial-gradient(1000px 480px at -10% 105%, rgba(225,6,0,.14), rgba(225,6,0,0) 60%),
+    linear-gradient(165deg, #FFDCD9 0%, #FFF1F0 30%, #FFFFFF 58%, #FFF6F5 100%);
+  background-attachment: fixed;
+}
+[data-testid="stHeader"] {background: rgba(255,244,243,.78); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  border-bottom: 1px solid rgba(225,6,0,.08);}
+[data-testid="stSidebar"] {background: linear-gradient(180deg, #15151E 0%, #1A1A25 55%, #2B0F0E 100%);}
+[data-testid="stSidebarNavLink"][aria-current="page"] {box-shadow: inset 3px 0 0 #FF4D45;}
+.mp-header {background-color:#15151E !important;
+  background-image: url("BANNER"), linear-gradient(115deg, #15151E 0%, #1E1E2A 52%, #5C0A06 100%) !important;
+  background-size: auto 100%, 100% 100% !important; background-position: right center, center !important;
+  border-radius: 14px !important; box-shadow: 0 12px 30px rgba(225,6,0,.16), 0 2px 6px rgba(21,21,30,.10);}
+.mp-kartu {border-radius:12px !important; border:1px solid rgba(21,21,30,.07) !important; border-top:3px solid #15151E !important;
+  box-shadow: 0 1px 2px rgba(21,21,30,.05), 0 8px 22px rgba(21,21,30,.06);}
+.mp-kartu.sorot {border-top-color:#E10600 !important; background: linear-gradient(180deg, #FFF4F3 0%, #FFFFFF 55%);}
+.mp-kartu:hover {box-shadow: 0 2px 4px rgba(21,21,30,.06), 0 14px 30px rgba(225,6,0,.12) !important;}
+.mp-ins {border-radius:14px !important; border:1px solid rgba(21,21,30,.07) !important; border-left:4px solid #15151E !important;
+  box-shadow: 0 1px 2px rgba(21,21,30,.05), 0 8px 22px rgba(21,21,30,.06);}
+.mp-musim {border-radius:12px !important; box-shadow: 0 1px 2px rgba(21,21,30,.05), 0 8px 22px rgba(21,21,30,.06);}
+.mp-musim.aktif {background: linear-gradient(180deg, #FFF4F3 0%, #FFFFFF 60%);}
+.mp-profil {border-radius:12px !important; box-shadow: 0 8px 22px rgba(21,21,30,.06);}
+[data-testid="stVegaLiteChart"] {background:#FFFFFF; border:1px solid rgba(21,21,30,.07); border-radius:14px;
+  padding:12px 10px 6px 6px; box-shadow: 0 1px 2px rgba(21,21,30,.05), 0 8px 22px rgba(21,21,30,.06);}
+[data-testid="stDataFrame"] {border-radius:12px; overflow:hidden; box-shadow: 0 8px 22px rgba(21,21,30,.06);}
+.mp-grup {letter-spacing:-.01em;}
+.mp-petunjuk {background: linear-gradient(90deg, #FFFFFF 0%, #FFF6F5 100%) !important; border:1px solid #F6D5D2 !important;
+  border-left:4px solid #E10600 !important; border-radius:10px !important;}
+.mp-keterangan {display:flex; flex-wrap:wrap; gap:8px 18px; background:#FFFFFF; border:1px solid rgba(21,21,30,.07);
+  border-radius:10px; padding:8px 14px; margin:2px 0 14px 0; font-size:12.5px; color:#4B4B55; line-height:1.4;}
+.mp-keterangan .ke {display:inline-flex; align-items:baseline; gap:6px;}
+.mp-keterangan i {display:inline-block; width:10px; height:10px; border-radius:2px; flex:none; transform:translateY(1px);}
+.mp-keterangan b {color:#15151E;}
+/* jendela Panduan */
+.mp-pd-head {display:flex; gap:12px; align-items:center; color:#FFFFFF; border-radius:12px; padding:12px 16px; margin:-4px 0 4px 0;
+  background: linear-gradient(115deg, #15151E 0%, #26262F 55%, #6A0B07 100%);}
+.mp-pd-head .mp-ikon {color:#FF4D45; margin:0;}
+.mp-pd-head .t {font-size:17px; font-weight:800; line-height:1.2;}
+.mp-pd-head .s {font-size:12.5px; color:#D6D6DB;}
+.mp-pd-grid {display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; margin-top:4px;}
+.mp-pd-it {display:flex; gap:10px; background:#FFFFFF; border:1px solid #ECECF0; border-radius:10px; padding:10px 12px;
+  box-shadow: 0 2px 8px rgba(21,21,30,.04);}
+.mp-pd-it .no {flex:none; width:24px; height:24px; border-radius:50%; background:#FDECEB; color:#E10600; font-weight:800;
+  font-size:12px; display:flex; align-items:center; justify-content:center;}
+.mp-pd-it .j {display:block; color:#15151E; font-weight:700; font-size:13.5px; margin-bottom:2px;}
+.mp-pd-it .tx {display:block; color:#4B4B55; font-size:12.8px; line-height:1.45;}
+.mp-pd-it .dot {display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:6px;}
+@media (max-width: 700px) { .mp-pd-grid {grid-template-columns:1fr;} }
+</style>
+""".replace("BANNER", BANNER), unsafe_allow_html=True)
+
 
 # ---------------------------------------------------------------- data
 def atur_koneksi():
@@ -584,7 +642,7 @@ NAMA_KLIK = "klik_tim"
 
 def tampilkan(chart, tinggi, key=None, pilih=None):
     """Tampilkan grafik Altair. Bila `pilih` diisi, klik pada grafik akan memilih tim (callback)."""
-    chart = (chart.properties(height=tinggi).configure_view(stroke=None)
+    chart = (chart.properties(height=tinggi, background="#FFFFFF").configure_view(stroke=None)
              .configure_axis(labelColor=ABU_TUA, titleColor=ABU_TUA, gridColor="#E6E6EA", labelFontSize=12,
                              titleFontSize=12, titleFontWeight="normal")
              .configure_legend(labelColor=ABU_TUA, orient="top", labelFontSize=11.5, labelLimit=0, symbolType="square",
@@ -1252,9 +1310,46 @@ PANDUAN = """
 """
 
 
-@st.dialog("Panduan dan istilah", width="large")
+def _md_ke_html(teks):
+    """Ubah tebal/miring gaya markdown (**x**, *x*) menjadi HTML setelah teks di-escape."""
+    teks = escape(teks)
+    teks = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", teks)
+    return re.sub(r"\*(.+?)\*", r"<i>\1</i>", teks)
+
+
+def _bagian_panduan(judul):
+    """Ambil butir '- **Judul**: isi' dari satu bagian PANDUAN (Cara memakai / Istilah)."""
+    bagian = PANDUAN.split(f"**{judul}**", 1)[1].split("\n\n**", 1)[0]
+    butir = []
+    for baris in bagian.strip().splitlines():
+        m = re.match(r"^- \*\*(.+?)\*\*[:.]?\s*(.*)$", baris.strip())
+        if m:
+            butir.append((m.group(1).rstrip(":."), m.group(2)))
+    return butir
+
+
+WARNA_ISTILAH = {"Mobil rusak (teknis)": MERAH, "Insiden": HITAM, "Lainnya": KONTEKS}
+
+
+@st.dialog("Panduan dan istilah", width="medium")
 def dialog_panduan():
-    st.markdown(PANDUAN)
+    """Panduan sebagai jendela popup (komentar SUS R05, R19): dua tab, butir berupa kartu kecil agar mudah dipindai."""
+    st.markdown(f'<div class="mp-pd-head">{ikon_svg("lampu", 26)}<div><div class="t">Panduan MyPit</div>'
+                '<div class="s">Cara memakai dashboard dan arti istilah Formula 1</div></div></div>',
+                unsafe_allow_html=True)
+    tab_cara, tab_istilah = st.tabs(["Cara memakai", "Istilah F1"])
+    with tab_cara:
+        kartu_ = "".join(f'<div class="mp-pd-it"><span class="no">{i}</span><div><span class="j">{escape(j)}</span>'
+                         f'<span class="tx">{_md_ke_html(t[:1].upper() + t[1:])}</span></div></div>'
+                         for i, (j, t) in enumerate(_bagian_panduan("Cara memakai"), 1))
+        st.markdown(f'<div class="mp-pd-grid">{kartu_}</div>', unsafe_allow_html=True)
+    with tab_istilah:
+        kartu_ = "".join(
+            f'<div class="mp-pd-it istilah"><div><span class="j">'
+            + (f'<i class="dot" style="background:{WARNA_ISTILAH[j]}"></i>' if j in WARNA_ISTILAH else "")
+            + f'{escape(j)}</span><span class="tx">{_md_ke_html(t[:1].upper() + t[1:])}</span></div></div>'
+            for j, t in _bagian_panduan("Istilah"))
+        st.markdown(f'<div class="mp-pd-grid">{kartu_}</div>', unsafe_allow_html=True)
 
 
 # ---------------------------------------------------------------- utama

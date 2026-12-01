@@ -56,3 +56,14 @@ Tidak ditindaklanjuti, beserta alasannya:
 - Sulit mengingat tugas (R04): berkaitan dengan cara tugas diberikan, bukan dengan dashboard.
 
 Pengujian tahap 3: dashboard lokal (localhost:8501) dibuka lewat browser pada 1440×900: kotak insight Ringkasan 6 kotak sama (273×118 px), halaman Keandalan 4 kotak sama (224×136 px) dengan gulir; popup Panduan terbuka dan tertutup; lencana "Tim disorot: Ferrari" tampil; mode Warna per tim menampilkan 10 warna; logo ikon "MP" utuh saat panel kiri ditutup; tidak ada error di console.
+
+## Tahap 4 (1 Des 2026) — polesan desain atas permintaan peneliti
+
+| No | Perubahan |
+|----|-----------|
+| D1 | Saat panel kiri ditutup, logo tampil sebagai tulisan "MyPit" utuh (versi latar terang: "My" gelap, "Pit" merah) di atas bilah atas semi-transparan |
+| D2 | Arti kelompok penyebab tidak finis (Mobil rusak, Insiden, Lainnya) ditampilkan di halaman Keandalan, di tooltip grafik, di catatan grafik Ringkasan, dan di Panduan; "Lainnya" = mundur tanpa rincian, mengundurkan diri, didiskualifikasi, pembalap sakit, bobot mobil kurang, ban bocor |
+| D3 | Jendela Panduan lebih kecil (lebar sedang) dengan kepala bergradasi, dua tab (Cara memakai, Istilah F1), dan butir berupa kartu bernomor |
+| D4 | Latar halaman bergradasi merah–putih; kepala halaman bergradasi gelap–merah; panel kiri bergradasi; kartu KPI, panel insight, kartu juara, grafik, dan tabel bergaya kartu putih berbayang dengan sudut membulat; kartu yang disorot berlatar merah sangat muda |
+
+Warna data tidak berubah (merah = sorotan, hitam = data utama, abu-abu = pembanding). Pengujian: dashboard lokal dibuka lewat browser pada 1440×900 dan 800×500; tidak ada error di console.
