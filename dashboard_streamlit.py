@@ -688,7 +688,8 @@ def grafik_sebaran(mobil, sorot_tim=None, warna="Tim"):
     return alt.Chart(data).mark_circle(opacity=0.9, stroke="#FFFFFF", strokeWidth=1).encode(
         x=alt.X("GapRataPersen:Q", axis=sumbu("Selisih ke waktu tercepat (%), kiri = cepat", des=1)),
         y=alt.Y("TotalPoin:Q", axis=sumbu("Poin semusim")),
-        color=alt.Color("Kelompok:N", scale=skala, title=None),
+        # legenda berbentuk bulat seperti titiknya (perbaikan M04; bawaan legenda dashboard = kotak)
+        color=alt.Color("Kelompok:N", scale=skala, title=None, legend=alt.Legend(symbolType="circle")),
         size=alt.condition(hover, alt.value(260), alt.value(90)),
         tooltip=[alt.Tooltip("NamaTim:N", title="Tim"), alt.Tooltip("Tahun:O", title="Musim"),
                  alt.Tooltip("Chassis:N", title="Mobil"), alt.Tooltip("GrupPemasokMesin:N", title="Pemasok mesin"),
