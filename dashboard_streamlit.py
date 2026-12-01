@@ -788,7 +788,7 @@ def halaman_ringkasan():
         kartu(k1, "2.1", "Tidak finis", persen(tidak_finis), f"dari {angka(len(hasil), 0)} hasil balapan",
               "Persentase hasil balapan yang tidak diklasifikasikan di hasil resmi "
               "(gagal menyelesaikan jarak minimum).", banding=b.persen(tidak_finis, td_lalu))
-        kartu(k2, "2.2", "Tidak finis karena mobil rusak", persen(teknis), "bagian dari angka tidak finis",
+        kartu(k2, "2.2", "Tidak finis karena mobil rusak", persen(teknis), "dari semua hasil balapan",
               "Persentase hasil balapan yang tidak finis karena masalah teknis mobil (mesin, rem, girboks, dll.). "
               "Ini penyebab yang paling bisa diperbaiki tim.", sorot=True, banding=b.persen(teknis, tk_lalu))
         catatan('Tinggi batang = persentase tidak finis. <b>Klik nama penyebab</b> pada legenda untuk menonjolkannya.')
@@ -947,7 +947,7 @@ def halaman_keandalan():
     kartu(k1, "2.1", f"Tidak finis ({siapa})", persen(tidak_finis), f"dari {angka(len(hasil), 0)} hasil balapan",
           "Persentase hasil balapan yang tidak diklasifikasikan di hasil resmi.",
           banding=b.persen(tidak_finis, td_lalu, catatan=nama_lalu))
-    kartu(k2, "2.2", f"Tidak finis karena mobil rusak ({siapa})", persen(teknis), "bagian dari angka tidak finis",
+    kartu(k2, "2.2", f"Tidak finis karena mobil rusak ({siapa})", persen(teknis), "dari semua hasil balapan",
           "Persentase hasil balapan yang tidak finis karena masalah teknis mobil.", sorot=True,
           banding=b.persen(teknis, tk_lalu, catatan=nama_lalu))
     hitung = td["Status"].value_counts()
@@ -958,7 +958,7 @@ def halaman_keandalan():
           (f'{", ".join(tampil)}{lebih} · {angka(hitung.max(), 0)} kali' + (" (seri)" if len(teratas) > 1 else ""))
           if teratas else "tidak ada",
           "Penyebab tidak finis yang paling sering muncul. Istilah resmi F1 ditulis di bawahnya.", teks=True)
-    kartu(k4, "2.4", f"Tidak finis karena insiden ({siapa})", persen(insiden), "bagian dari angka tidak finis",
+    kartu(k4, "2.4", f"Tidak finis karena insiden ({siapa})", persen(insiden), "dari semua hasil balapan",
           "Persentase hasil balapan yang tidak finis karena insiden di lintasan (tabrakan, kecelakaan, dan sejenisnya), "
           "bukan karena kerusakan mobil.", banding=b.persen(insiden, ins_lalu, catatan=nama_lalu))
     kotak_insight(ins.insight_keandalan(hasil_semua, ctx["tim"]))
@@ -1094,7 +1094,7 @@ def halaman_detail():
           "Jumlah kemenangan dan podium (finis 3 besar) di balapan utama.")
     kartu(k[2], "2.1", "Tidak finis", persen(tidak_finis), f"dari {angka(len(hasil), 0)} hasil balapan",
                "Persentase hasil balapan tim yang tidak diklasifikasikan.")
-    kartu(k[3], "2.2", "Tidak finis karena mobil rusak", persen(teknis), "bagian dari angka tidak finis",
+    kartu(k[3], "2.2", "Tidak finis karena mobil rusak", persen(teknis), "dari semua hasil balapan",
                "Persentase hasil balapan tim yang tidak finis karena masalah teknis.")
     kartu(k[4], "3.1", "Selisih ke waktu tercepat", persen(mobil["GapRataPersen"].mean() / 100, 2), "makin kecil, makin cepat",
           "Rata-rata selisih waktu kualifikasi terbaik mobil tim terhadap waktu tercepat (istilah F1: gap ke pole).")
