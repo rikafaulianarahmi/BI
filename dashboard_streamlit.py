@@ -153,6 +153,12 @@ st.markdown(f"""
 .mp-ins.ringkas .it {{height:118px;}}
 .mp-sumber {{color:{TEKS2}; font-size:12px; margin:2px 0 10px 0;}}
 .mp-sumber code {{font-size:11.5px; color:{ABU_TUA}; background:#ECECF0; padding:0 4px; border-radius:3px;}}
+.mp-sumber .i {{cursor:help; color:{TEKS2}; font-size:13px; margin-left:2px;}}
+.mp-header .sorot {{display:inline-block; margin:8px 0 0 8px; font-size:13px; font-weight:700; color:#FFFFFF;
+                   background:{MERAH}; border-radius:999px; padding:2px 12px;}}
+.mp-petunjuk {{background:#FFFFFF; border:1px dashed #D6D6DB; border-radius:8px; padding:8px 14px; margin:2px 0 12px 0;
+              color:{ABU_TUA}; font-size:13px; line-height:1.5;}}
+.mp-petunjuk b {{color:{HITAM};}}
 </style>
 """, unsafe_allow_html=True)
 
@@ -304,12 +310,12 @@ class Banding:
 def kepala(judul, ctx, tampil_tim=True, untuk=None):
     sukses = ctx["data"]["riwayat"].loc[ctx["data"]["riwayat"]["status"] == "SUKSES", "selesai"]
     diperbarui = sukses.max().strftime("%d-%m-%Y %H:%M") if len(sukses) else "-"
-    fokus = (f" &nbsp;·&nbsp; Tim disorot: <b style='color:#FFFFFF'>{escape(ctx['tim'])}</b>"
-             if tampil_tim and ctx["tim"] else "")
+    # komentar SUS R13: tim yang disorot ditampilkan lebih besar dan menonjol (lencana merah di kepala halaman)
+    fokus = (f'<span class="sorot">Tim disorot: {escape(ctx["tim"])}</span>' if tampil_tim and ctx["tim"] else "")
     st.markdown(f'<div class="mp-header"><div class="t">{judul}</div>'
-                f'<div class="s">{label_periode(ctx["tahun"])}{fokus} &nbsp;·&nbsp; Data diperbarui {diperbarui}'
+                f'<div class="s">{label_periode(ctx["tahun"])} &nbsp;·&nbsp; Data diperbarui {diperbarui}'
                 f' &nbsp;·&nbsp; Sumber: data mart MyPit (PostgreSQL)</div>'
-                + (f'<span class="utk">Untuk: {escape(untuk)}</span>' if untuk else '') + '</div>',
+                + (f'<span class="utk">Untuk: {escape(untuk)}</span>' if untuk else '') + fokus + '</div>',
                 unsafe_allow_html=True)
 
 
@@ -462,10 +468,18 @@ def catatan(teks):
     st.markdown(f'<div class="mp-catatan">{teks}</div>', unsafe_allow_html=True)
 
 
+NAMA_TABEL = {"mart.mart_poin_tim": "Poin tim per musim", "mart.mart_poin_pembalap": "Poin pembalap per musim",
+              "mart.mart_hasil_balapan": "Hasil per balapan", "mart.mart_kecepatan_mobil": "Kecepatan mobil per musim"}
+
+
 def sumber(tabel, keterangan=""):
-    """Baris kecil di bawah grafik: tabel data mart asal angka, agar setiap angka dapat ditelusuri."""
-    st.markdown(f'<div class="mp-sumber">Sumber: <code>{tabel}</code>{(" · " + keterangan) if keterangan else ""}</div>',
-                unsafe_allow_html=True)
+    """Baris kecil di bawah grafik: asal angka, agar setiap angka dapat ditelusuri. Komentar SUS R05 (nama tabel
+    terlalu teknis): yang tampil nama yang mudah dibaca; nama tabel data mart dan kolomnya muncul saat kursor
+    diarahkan ke ikon ⓘ."""
+    nama = ", ".join(NAMA_TABEL.get(t.strip(), t.strip()) for t in tabel.split(","))
+    teknis = f"Tabel data mart: {tabel}" + (f" · {keterangan}" if keterangan else "")
+    st.markdown(f'<div class="mp-sumber">Sumber data: {escape(nama)} '
+                f'<span class="i" title="{escape(teknis)}">&#9432;</span></div>', unsafe_allow_html=True)
 
 
 LABEL_INSIGHT = [("terjadi", "Apa yang terjadi"), ("mengapa", "Mengapa"), ("dampak", "Dampak"), ("rekomendasi", "Rekomendasi")]
@@ -758,6 +772,11 @@ def halaman_ringkasan():
     ctx = CTX
     kepala("Ringkasan performa F1 · MyPit", ctx, tampil_tim=False,
            untuk="Team Principal · Performance Analysis Department")
+    # komentar SUS R08, R19: petunjuk penggunaan singkat bagi pengguna yang belum familiar dengan F1
+    st.markdown('<div class="mp-petunjuk"><b>Cara memakai:</b> baca jawaban singkat di halaman ini, lalu buka halaman '
+                'rincian di panel kiri. Pilih <b>musim</b> di panel kiri, dan <b>klik garis, batang, atau titik</b> '
+                'pada grafik untuk melihat satu tim. Istilah F1 dijelaskan di <b>Panduan dan istilah</b>.</div>',
+                unsafe_allow_html=True)
     d = ctx["d"]
     tim, pemb, hasil, mobil = d["tim"], d["pembalap"], d["hasil"], d["mobil"]
     pt, pp = peringkat(tim, "NamaTim"), peringkat(pemb, "NamaPembalap")
@@ -783,7 +802,7 @@ def halaman_ringkasan():
               avatar_kartu=False, banding=b.nama("pembalap", "NamaPembalap"))
         catatan(f'<b>Merah</b> = {escape(grup_teratas)}. Arahkan kursor ke titik untuk melihat nama tim; '
                 f'<b>klik garis</b> untuk membuka detail tim itu.')
-        tampilkan(grafik_tren(tim, grup_teratas, label=False), 260, key="r_tren",
+        tampilkan(grafik_tren(tim, grup_teratas, label=False), 300, key="r_tren",
                   pilih=klik_tim("r_tren", "GrupTim", ctx["grup_ke_tim"], ke_detail=True))
         sumber("mart.mart_poin_tim")
         kotak_insight(ins.insight_tren(tim, pemb), ringkas=True)
@@ -797,7 +816,7 @@ def halaman_ringkasan():
               "Persentase hasil balapan yang tidak finis karena masalah teknis mobil (mesin, rem, girboks, dll.). "
               "Ini penyebab yang paling bisa diperbaiki tim.", sorot=True, banding=b.persen(teknis, tk_lalu))
         catatan('Tinggi batang = persentase tidak finis. <b>Klik nama penyebab</b> pada legenda untuk menonjolkannya.')
-        tampilkan(grafik_tidak_finis_musim(hasil), 260)
+        tampilkan(grafik_tidak_finis_musim(hasil), 300)
         sumber("mart.mart_hasil_balapan")
         kotak_insight(ins.insight_keandalan(hasil), ringkas=True)
     with c3:
@@ -812,7 +831,7 @@ def halaman_ringkasan():
               "makin banyak poinnya (tanda minus di sini bukan berarti buruk). Menunjukkan hubungan, bukan sebab-akibat.",
               teks=True, banding=b.netral(angka(kor_lalu, 2).replace("-", "−")))
         catatan('Satu titik = satu mobil (tim per musim). <b>Klik titik</b> untuk membuka detail tim itu.')
-        tampilkan(grafik_sebaran(mobil), 260, key="r_mobil", pilih=klik_tim("r_mobil", "NamaTim", ke_detail=True))
+        tampilkan(grafik_sebaran(mobil), 300, key="r_mobil", pilih=klik_tim("r_mobil", "NamaTim", ke_detail=True))
         sumber("mart.mart_kecepatan_mobil")
         kotak_insight(ins.insight_kecepatan(mobil), ringkas=True)
 
@@ -867,8 +886,9 @@ def halaman_tren():
         tab_tren, tab_balapan = st.tabs(["Tren poin tim", "Perebutan juara balapan demi balapan"])
         with tab_tren:
             judul_grup("Bagaimana poin tim berubah dari musim ke musim?",
-                       f"Merah = {escape(sorot)}. Nama tim ada di ujung garis; arahkan kursor ke garis lain untuk melihat namanya, "
-                       "atau pilih <b>Warna per tim</b>. <b>Klik garis</b> untuk menyorot tim; klik dua kali untuk batal. "
+                       f"Mode Sorotan: merah = {escape(sorot)}; nama tim ada di ujung garis, arahkan kursor ke garis lain untuk "
+                       "melihat namanya. Mode <b>Warna per tim</b>: setiap tim memakai warnanya sendiri. <b>Klik garis</b> untuk "
+                       "menyorot tim; klik dua kali untuk batal. "
                        "Tim yang berganti nama digabung "
                        "(Alfa Romeo → Sauber; AlphaTauri dan RB F1 Team → Racing Bulls).")
             ka, kb = st.columns(2, gap="small")
@@ -1185,7 +1205,7 @@ PANDUAN = """
 - **Arahkan kursor** ke grafik untuk melihat angka, dan ke ikon ⓘ untuk definisi angka di kartu.
 - **Kartu = KPI.** Kode *x.y*: *x* = nomor analisis (1 Tren poin, 2 Keandalan, 3 Kecepatan vs hasil), *y* = urutan. Halaman analisis memuat 4 KPI; *Ringkasan* memuat KPI x.1 dan x.2; *Detail tim* memuat KPI yang sama untuk satu tim.
 - **Insight dan rekomendasi**: kalimat otomatis dari angka yang sedang tampil, berpola *apa yang terjadi → mengapa → dampak → rekomendasi*. Teks yang panjang dibaca dengan **menggulir di dalam kotaknya**. Kalimat ikut berubah bila filter diubah.
-- **Sumber** di bawah grafik = tabel data mart asal angka. **Unduh data (CSV)** menyimpan data yang sedang tampil.
+- **Sumber data** di bawah grafik = asal angka; arahkan kursor ke ikon ⓘ di sebelahnya untuk melihat nama tabel data mart. **Unduh data (CSV)** menyimpan data yang sedang tampil.
 - **Tombol pilihan di atas grafik** (misalnya *Total poin / Peringkat tim*) mengganti tampilan grafik tanpa mengubah filter.
 - **Juara tiap musim** (Ringkasan): bingkai merah menandai musim yang sedang ditampilkan; bila *Semua* dipilih, semua musim berbingkai merah.
 - **Perebutan juara** (Tren poin, tab kedua): pilih musim dan jumlah pembalap; klik legenda untuk menonjolkan satu pembalap.
@@ -1210,6 +1230,11 @@ PANDUAN = """
 - **Grup tim**: tim yang berganti nama digabung: Alfa Romeo → Sauber; AlphaTauri dan RB F1 Team → Racing Bulls.
 - **Pembanding**: bila satu musim dipilih, kartu KPI menampilkan perbandingan dengan musim sebelumnya. "Membaik" berarti lebih baik bagi tim (misalnya tidak finis lebih jarang, mobil lebih cepat).
 """
+
+
+@st.dialog("Panduan dan istilah", width="large")
+def dialog_panduan():
+    st.markdown(PANDUAN)
 
 
 # ---------------------------------------------------------------- utama
@@ -1304,8 +1329,9 @@ def main():
         st.button("Tampilkan semua musim dan tim", icon=":material/restart_alt:", on_click=atur_ulang,
                   args=(semua_tahun,), help="Kembalikan semua pilihan ke awal: semua musim, tanpa tim yang disorot.")
         st.markdown('<div class="mp-label">Bantuan</div>', unsafe_allow_html=True)
-        with st.expander("Panduan dan istilah", icon=":material/help:"):
-            st.markdown(PANDUAN)
+        # komentar SUS R05, R19: panduan terlalu sempit di panel kiri -> dibuka sebagai jendela popup
+        if st.button("Panduan dan istilah", icon=":material/help:", key="buka_panduan"):
+            dialog_panduan()
 
     if st.session_state.pop("buka_detail", False):
         st.switch_page(HALAMAN_DETAIL)

@@ -18,12 +18,12 @@ Nilai keparahan = rata-rata Form 2 dari E1–E3 (skala 0–4). Tidak ada masalah
 
 | Prioritas | Masalah | Keparahan (E1, E2, E3 → rata-rata) | Perubahan | Commit |
 |---|---|---|---|---|
-| 1 | M01 Tren poin – garis tim sulit dibedakan | 1, 3, 2 → 2,00 | Nama tim di ujung garis (tim disorot + 4 teratas; tim lain muncul saat kursor diarahkan ke garisnya) dan pilihan **Warna garis: Sorotan / Warna per tim** | d3a1059 |
+| 1 | M01 Tren poin – garis tim sulit dibedakan | 1, 3, 2 → 2,00 | Nama tim di ujung garis (tim disorot + 4 teratas; tim lain muncul saat kursor diarahkan ke garisnya) dan pilihan **Warna garis: Sorotan / Warna per tim**. Mode Warna per tim memakai warna identitas tim sesuai saran E2; warna yang mirip dibedakan dengan nada (Red Bull biru tua, Racing Bulls biru keunguan, Williams biru muda; Aston Martin hijau tua, Sauber hijau terang) | d3a1059, 70e2a7c, 61db446 |
 | 2 | M03 Ringkasan – bingkai musim hilang saat Semua | 1, 0, 3 → 1,33 | Bingkai merah tampil pada semua musim yang sedang ditampilkan, termasuk saat Semua | 1f96d09 |
 | 3 | M05 Detail tim – batang poin per musim tanpa pembeda | 0, 2, 2 → 1,33 | Merah = musim dengan poin terbanyak, hitam = musim lain (dengan legenda); label peringkat tanpa "P" | 11d9ee6 |
 | 4 | M06 Kartu hubungan kecepatan–poin (−0,93 dikira buruk) | 2, 0, 2 → 1,33 | Nilai kartu berupa kalimat ("Makin cepat, makin banyak poin"); angka korelasi di keterangan; tooltip dan Panduan menjelaskan arti tanda minus | aa646fb |
 | 5 | M04 Legenda kotak, titik bulat | 1, 1, 1 → 1,00 | Simbol legenda grafik sebaran bulat | 75a44af |
-| 6 | M02 Panel insight terlalu panjang | 0, 1, 1 → 0,67 | Yang langsung tampil: apa yang terjadi + rekomendasi; mengapa + dampak dilipat ("Lihat alasan dan dampaknya"). Ringkasan: hanya apa yang terjadi, rekomendasi dilipat | 0ee9ea7 |
+| 6 | M02 Panel insight terlalu panjang | 0, 1, 1 → 0,67 | Setiap bagian insight berada di kotak berukuran sama (tinggi tetap); teks panjang dibaca dengan menggulir di dalam kotak, sehingga panel tidak memanjang. Versi awal (bagian dilipat, 0ee9ea7) diganti atas permintaan peneliti dan sejalan dengan saran SUS R01, R17 | 0ee9ea7, b15489e |
 | 6 | M07 Kartu tidak finis karena mobil rusak/insiden ambigu | 1, 1, 0 → 0,67 | Keterangan menjadi "dari semua hasil balapan" (4 kartu) | 54a0f78 |
 | 6 | M08 Grafik tidak finis per tim hanya urut total | 1, 0, 1 → 0,67 | Pilihan **Urutkan menurut: Total tidak finis / Mobil rusak / Insiden**; penyebab terpilih digambar paling kiri | b334bdf |
 
@@ -32,3 +32,27 @@ Tambahan kecil: Panduan "pilih di menu atas" diperbaiki menjadi "menu panel kiri
 Pengujian: sintaks lolos (py_compile); fungsi label ujung garis dan urutan M08 diuji dengan data hasil/ (urutan Mobil rusak 2024: Alpine F1 Team teratas, sesuai jawaban acuan B4). Tampilan perlu dicek di localhost:8501 karena Streamlit tidak tersedia di lingkungan pengujian.
 Label yang dipakai tugas Set B tetap: nama halaman, "Tampilkan semua musim dan tim", "Pilih tim".
 Label yang dipakai tugas Set B tidak diubah: "Tampilkan semua musim dan tim", nama halaman, "Pilih tim".
+
+
+## Tahap 3 (1 Des 2026) — masukan responden SUS sesi 1 dan perbaikan tampilan
+
+| No | Perubahan | Sumber |
+|----|-----------|--------|
+| P6 | "Panduan dan istilah" dibuka sebagai jendela popup (sebelumnya bagian lipat di panel kiri yang sempit) | SUS R05, R19 |
+| P7 | Kotak insight berukuran sama dengan gulir di dalam kotak (lihat M02) | SUS R01, R17, R19 |
+| P8 | Baris sumber menampilkan nama yang mudah dibaca ("Sumber data: Poin tim per musim"); nama tabel data mart dan kolom muncul saat kursor diarahkan ke ikon ⓘ, sehingga angka tetap dapat ditelusuri | SUS R05 |
+| P9 | Tim yang disorot tampil sebagai lencana merah di kepala halaman (sebelumnya teks kecil) | SUS R13 |
+| P10 | Grafik di Ringkasan diperbesar (tinggi 260 → 300 px) | SUS R05 |
+| P11 | Petunjuk penggunaan singkat di bawah kepala Ringkasan | SUS R08, R19 |
+| P12 | Logo ikon saat panel kiri ditutup tidak lagi terpotong | Catatan peneliti |
+
+Sudah ditangani di tahap 1: filter musim satu klik (R10), kotak Pilih tim di halaman Detail tim (R18), istilah peringkat tanpa P1/P2 (R01, R02), ukuran teks kecil (R05).
+
+Tidak ditindaklanjuti, beserta alasannya:
+- Mode gelap (R05): seluruh warna kartu, grafik, dan teks dirancang untuk latar terang; mode gelap memerlukan palet kedua dan pengujian kontras ulang, tidak sebanding dengan sisa waktu.
+- Foto pembalap dan logo tim (R05): gambar tersebut milik pihak lain (hak cipta dan merek dagang). Dashboard sudah mendukung gambar berlisensi bila ditaruh di assets/pembalap/ dan assets/tim/; tanpa gambar, dashboard memakai monogram.
+- Waktu muat lama (R05): terutama berasal dari basis data Neon yang "tidur" saat tidak dipakai (cold start) pada paket gratis; hasil kueri sudah di-cache 10 menit.
+- Hierarki visual sulit diikuti (R06): ditangani sebagian lewat petunjuk penggunaan, kotak insight yang seragam, dan grafik Ringkasan yang lebih besar.
+- Sulit mengingat tugas (R04): berkaitan dengan cara tugas diberikan, bukan dengan dashboard.
+
+Pengujian tahap 3: dashboard lokal (localhost:8501) dibuka lewat browser pada 1440×900: kotak insight Ringkasan 6 kotak sama (273×118 px), halaman Keandalan 4 kotak sama (224×136 px) dengan gulir; popup Panduan terbuka dan tertutup; lencana "Tim disorot: Ferrari" tampil; mode Warna per tim menampilkan 10 warna; logo ikon "MP" utuh saat panel kiri ditutup; tidak ada error di console.
