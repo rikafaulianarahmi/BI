@@ -151,8 +151,8 @@ def insight_tren(tim, pembalap):
         if len(ubah):
             naik, turun = ubah.idxmax(), ubah.idxmin()
             dampak = (f"Dari {tahun[0]} ke {tahun[-1]}, {naik} naik {int(ubah.max())} peringkat "
-                      f"(P{int(awal[naik])} → P{int(akhir[naik])}), sedangkan {turun} turun {int(-ubah.min())} peringkat "
-                      f"(P{int(awal[turun])} → P{int(akhir[turun])}). Peta kekuatan berubah, sehingga nilai kerja sama "
+                      f"(peringkat {int(awal[naik])} → {int(akhir[naik])}), sedangkan {turun} turun {int(-ubah.min())} peringkat "
+                      f"(peringkat {int(awal[turun])} → {int(akhir[turun])}). Peta kekuatan berubah, sehingga nilai kerja sama "
                       f"dan posisi tawar tiap tim ikut bergeser.") if ubah.max() > 0 and ubah.min() < 0 else \
                      "Urutan tim relatif stabil antara musim pertama dan terakhir yang dipilih."
             rekomendasi = (f"Commercial and Partnerships memantau {naik} sebagai tim yang sedang naik; "
@@ -161,7 +161,7 @@ def insight_tren(tim, pembalap):
             dampak, rekomendasi = "Data peringkat tidak lengkap.", "Lengkapi data peringkat tim."
     else:
         dampak = "Hanya satu musim dipilih, sehingga perubahan antarmusim belum terlihat."
-        rekomendasi = "Pilih beberapa musim di panel kiri untuk melihat tim yang sedang naik atau turun."
+        rekomendasi = "Pilih Semua di panel kiri untuk melihat tim yang sedang naik atau turun."
     return {"terjadi": terjadi, "mengapa": mengapa, "dampak": dampak, "rekomendasi": rekomendasi,
             "untuk": "Team Principal · Commercial and Partnerships"}
 
@@ -251,15 +251,15 @@ def insight_tim(nama, tim_semua, hasil_semua, mobil_semua):
         return None
     terbaik = tim.sort_values(["PeringkatTim", "TotalPoin"], ascending=[True, False]).iloc[0]
     if len(tim) == 1:
-        terjadi = (f"Pada musim {int(terbaik['Tahun'])}, {nama} berada di P{int(terbaik['PeringkatTim'])} dengan "
+        terjadi = (f"Pada musim {int(terbaik['Tahun'])}, {nama} berada di peringkat {int(terbaik['PeringkatTim'])} dengan "
                    f"{angka(terbaik['TotalPoin'])} poin dan {angka(terbaik['Kemenangan'], 0)} kemenangan.")
     else:
-        terjadi = (f"Musim terbaik {nama} adalah {int(terbaik['Tahun'])} (P{int(terbaik['PeringkatTim'])}, "
+        terjadi = (f"Musim terbaik {nama} adalah {int(terbaik['Tahun'])} (peringkat {int(terbaik['PeringkatTim'])}, "
                    f"{angka(terbaik['TotalPoin'])} poin).")
     if len(tim) > 1:
         a, b = tim.iloc[0], tim.iloc[-1]
         arah = "naik" if b["PeringkatTim"] < a["PeringkatTim"] else ("turun" if b["PeringkatTim"] > a["PeringkatTim"] else "tetap")
-        terjadi += f" Peringkat {arah} dari P{int(a['PeringkatTim'])} ({int(a['Tahun'])}) ke P{int(b['PeringkatTim'])} ({int(b['Tahun'])})."
+        terjadi += f" Peringkat {arah} dari peringkat {int(a['PeringkatTim'])} ({int(a['Tahun'])}) ke peringkat {int(b['PeringkatTim'])} ({int(b['Tahun'])})."
     h = hasil_semua[hasil_semua["NamaTim"] == nama]
     _, tk = kpi_keandalan(h)
     _, tk_rata = kpi_keandalan(hasil_semua)
@@ -269,7 +269,7 @@ def insight_tim(nama, tim_semua, hasil_semua, mobil_semua):
     if tk is not None and tk_rata is not None and tk > tk_rata * 1.05:
         lemah.append(f"mobil rusak {persen(tk)} (rata-rata {persen(tk_rata)})")
     if gap is not None and gap > gap_rata * 1.05:
-        lemah.append(f"gap ke pole {persen(gap, 2)} (rata-rata {persen(gap_rata, 2)})")
+        lemah.append(f"selisih ke waktu tercepat {persen(gap, 2)} (rata-rata {persen(gap_rata, 2)})")
     if lemah:
         mengapa = f"Dibanding rata-rata semua tim, {nama} tertinggal pada " + " dan ".join(lemah) + "."
         rekomendasi = (f"Technical Director {nama} memprioritaskan "
@@ -278,7 +278,7 @@ def insight_tim(nama, tim_semua, hasil_semua, mobil_semua):
                        + ("kecepatan kualifikasi" if any(x.startswith("gap") for x in lemah) else "") + ".")
     else:
         mengapa = (f"{nama} tidak lebih buruk dari rata-rata semua tim pada keandalan (mobil rusak {persen(tk)}) "
-                   f"dan kecepatan (gap {persen(gap, 2)}).")
+                   f"dan kecepatan (selisih ke waktu tercepat {persen(gap, 2)}).")
         pemimpin = peringkat(tim_semua, "NamaTim")["NamaTim"].iloc[0]
         if pemimpin == nama:
             rekomendasi = f"Team Principal {nama} mempertahankan keunggulan ini dan memantau tim yang mendekat."
@@ -287,7 +287,7 @@ def insight_tim(nama, tim_semua, hasil_semua, mobil_semua):
             gap_p = mp["GapRataPersen"].mean() / 100 if len(mp) else None
             selisih = (tim_semua[tim_semua["NamaTim"] == pemimpin]["TotalPoin"].sum() - tim["TotalPoin"].sum())
             rekomendasi = (f"Untuk menutup selisih {angka(selisih)} poin dengan {pemimpin}, Technical Director {nama} "
-                           f"menargetkan kecepatan kualifikasi setara tim teratas (gap {persen(gap, 2)} berbanding "
+                           f"menargetkan kecepatan kualifikasi setara tim teratas (selisih ke waktu tercepat {persen(gap, 2)} berbanding "
                            f"{persen(gap_p, 2)} milik {pemimpin}).")
     pt = peringkat(tim_semua, "NamaTim")
     posisi = pt.index[pt["NamaTim"] == nama]
