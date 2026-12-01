@@ -1173,7 +1173,7 @@ HALAMAN_DETAIL = st.Page(halaman_detail, title="Detail tim", icon=":material/gro
 
 PANDUAN = """
 **Cara memakai**
-- **Halaman**: pilih di menu atas. *Ringkasan* memuat semua jawaban singkat; halaman lain berisi rinciannya.
+- **Halaman**: pilih di menu panel kiri. *Ringkasan* memuat semua jawaban singkat; halaman lain berisi rinciannya.
 - **Musim**: klik satu tahun untuk melihat musim itu saja, atau *Semua* untuk 2021–2025. Pilihan berwarna merah = sedang dipilih.
 - **Sorot tim**: pilih tim di daftar, atau **klik** garis/batang/titik tim pada grafik. **Klik dua kali** pada grafik untuk membatalkan.
 - **Arahkan kursor** ke grafik untuk melihat angka, dan ke ikon ⓘ untuk definisi angka di kartu.
