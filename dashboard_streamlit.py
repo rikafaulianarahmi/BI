@@ -298,6 +298,19 @@ section[data-testid="stSidebar"][aria-expanded="true"] {width:272px !important; 
 .mp-pd-it .tx {display:block; color:#4B4B55; font-size:12.8px; line-height:1.45;}
 .mp-pd-it .dot {display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:6px;}
 @media (max-width: 700px) { .mp-pd-grid {grid-template-columns:1fr;} }
+/* Area konten sempit (mis. layar 1024 px, atau laptop dengan skala tampilan 125-150% sambil panel kiri terbuka):
+   kolom berisi grafik disusun bertumpuk agar grafik tidak terhimpit dan nama di kartu KPI tidak terpotong di
+   tengah kata. Diukur dari lebar area konten (container query), bukan lebar layar, sehingga ikut berubah saat
+   panel kiri dibuka atau ditutup. */
+[data-testid="stMainBlockContainer"] {container-type:inline-size; container-name:konten;}
+@container konten (max-width: 800px) {
+  [data-testid="stHorizontalBlock"]:has([data-testid="stVegaLiteChart"]) {flex-wrap:wrap; row-gap:12px;}
+  [data-testid="stHorizontalBlock"]:has([data-testid="stVegaLiteChart"]) > [data-testid="stColumn"] {
+    flex:1 1 100% !important; width:100% !important; min-width:100% !important;}
+  .mp-pita-kartu {grid-template-rows:none; grid-template-columns:repeat(2, minmax(0, 1fr)); height:auto; margin-bottom:18px;}
+  .mp-pita-kartu .mp-kartu {height:auto; min-height:128px;}
+}
+@container konten (max-width: 480px) { .mp-pita-kartu {grid-template-columns:1fr;} }
 </style>
 """.replace("BANNER", BANNER), unsafe_allow_html=True)
 
