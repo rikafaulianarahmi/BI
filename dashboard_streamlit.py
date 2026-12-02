@@ -221,11 +221,14 @@ section[data-testid="stSidebar"][aria-expanded="true"] {width:272px !important; 
   border-radius:14px; padding:12px 12px 6px 8px; box-sizing:border-box;
   box-shadow: 0 1px 2px rgba(21,21,30,.05), 0 8px 22px rgba(21,21,30,.06);}
 /* Kartu insight bolak-balik (flip card): depan = insight, belakang = rekomendasi (permintaan peneliti; M02, SUS R01/R17/R19) */
-.mp-flip {perspective:1400px; height:212px; margin:14px 0 12px 0; outline:none; cursor:pointer;}
-.mp-flip.ringkas {height:124px; margin:10px 0 30px 0;}
-.mp-flip .inner {position:relative; height:100%; transition:transform .7s cubic-bezier(.2,.75,.25,1); transform-style:preserve-3d;}
+/* Kartu insight bolak-balik: kedua sisi ditumpuk di satu sel grid, sehingga tinggi kartu = tinggi sisi yang terpanjang.
+   Seluruh teks selalu terlihat tanpa perlu digulir (menggulir tidak mungkin karena kartu langsung berbalik saat kursor masuk). */
+.mp-flip {perspective:1400px; margin:14px 0 12px 0; outline:none; cursor:pointer;}
+.mp-flip.ringkas {margin:10px 0 30px 0;}
+.mp-flip .inner {position:relative; display:grid; min-height:150px; transition:transform .7s cubic-bezier(.2,.75,.25,1); transform-style:preserve-3d;}
 .mp-flip:hover .inner, .mp-flip:focus .inner, .mp-flip:focus-within .inner {transform:rotateY(180deg);}
-.mp-flip .face {position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden; border-radius:16px;
+.mp-flip.ringkas .inner {min-height:96px;}
+.mp-flip .face {position:relative; grid-area:1 / 1; backface-visibility:hidden; -webkit-backface-visibility:hidden; border-radius:16px;
   padding:14px 18px 14px 18px; box-sizing:border-box; display:flex; flex-direction:column; overflow:hidden;}
 .mp-flip .depan {background:#FFFFFF; border:1px solid rgba(21,21,30,.07);
   box-shadow: 0 1px 2px rgba(21,21,30,.05), 0 10px 26px rgba(21,21,30,.07);}
@@ -245,10 +248,10 @@ section[data-testid="stSidebar"][aria-expanded="true"] {width:272px !important; 
 .mp-flip .utk {margin-left:auto; font-size:11.5px; font-weight:600; color:#FFFFFF; background:rgba(255,255,255,.12);
   border:1px solid rgba(255,255,255,.22); border-radius:999px; padding:2px 10px;}
 .mp-flip .cols {display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:18px; flex:1; min-height:0;}
-.mp-flip .col {min-height:0; overflow-y:auto; padding:0 6px 0 12px; border-left:2px solid #F3D9D7;}
+.mp-flip .col {padding:0 6px 0 12px; border-left:2px solid #F3D9D7;}
 .mp-flip .lb {font-size:11px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:#B00500; margin-bottom:4px;}
 .mp-flip .tx {font-size:13.5px; line-height:1.55; color:#15151E;}
-.mp-flip .depan > .isi, .mp-flip .belakang > .isi {flex:1; min-height:0; overflow-y:auto; padding-right:6px;}
+.mp-flip .depan > .isi, .mp-flip .belakang > .isi {flex:1; padding-right:6px;}
 .mp-flip .depan > .isi {padding-left:2px;}
 .mp-flip .belakang .tx {font-size:15px; line-height:1.6; color:#FFFFFF; font-weight:500;}
 .mp-flip .col, .mp-flip .isi {scrollbar-width:thin; scrollbar-color:#D0C4C3 transparent;}
@@ -270,8 +273,7 @@ section[data-testid="stSidebar"][aria-expanded="true"] {width:272px !important; 
   margin-right:4px; font-weight:800;}
 .mp-flip.ringkas .belakang .utk {margin-left:0; flex-basis:auto;}
 .mp-flip.ringkas .hint {font-size:11px;}
-@media (max-width: 900px) { .mp-flip {height:300px;} .mp-flip .cols {grid-template-columns:1fr; overflow-y:auto;}
-  .mp-flip .col {overflow:visible;} }
+@media (max-width: 900px) { .mp-flip .cols {grid-template-columns:1fr;} }
 [data-testid="stDataFrame"] {border-radius:12px; overflow:hidden; box-shadow: 0 8px 22px rgba(21,21,30,.06);}
 .mp-grup {letter-spacing:-.01em;}
 .mp-petunjuk {background: linear-gradient(90deg, #FFFFFF 0%, #FFF6F5 100%) !important; border:1px solid #F6D5D2 !important;
@@ -648,8 +650,8 @@ def kotak_insight(d, ringkas=False):
 
 def html_insight(d, ringkas=False):
     """Panel insight berpola UAS: apa yang terjadi -> mengapa -> dampak -> rekomendasi (kalimat dibentuk dari data).
-    Perbaikan M02 dan komentar SUS (R01, R17, R19): kartu bolak-balik berukuran tetap (semua kartu sejajar);
-    teks yang panjang dibaca dengan menggulir di dalam kartu. ringkas=True (Ringkasan): 'apa yang terjadi' dan
+    Perbaikan M02 dan komentar SUS (R01, R17, R19): kartu bolak-balik; tinggi kartu mengikuti sisi yang teksnya
+    terpanjang sehingga seluruh teks terlihat tanpa digulir. ringkas=True (Ringkasan): 'apa yang terjadi' dan
     'rekomendasi' saja."""
     if not d:
         return ""

@@ -227,8 +227,10 @@ def insight_kecepatan(mobil):
     k = korelasi_peringkat(mobil)
     n = len(mobil)
     dekat = int((mobil["SelisihPeringkat"].abs() <= 1).sum())
-    terjadi = (f"Kekuatan hubungan peringkat kecepatan kualifikasi dan peringkat poin {kekuatan_korelasi(k)} dari "
-               f"maksimal 1 ({ket_korelasi(k)}): makin cepat mobilnya, makin banyak poinnya. "
+    arah = ("makin cepat mobilnya, makin banyak poinnya" if k <= -0.4 else
+            "kecepatan kurang menentukan poin" if k < 0 else "mobil cepat belum tentu meraih poin lebih banyak")
+    terjadi = (f"Hubungan kecepatan dan poin: {ket_korelasi(k).replace('hubungan ', '')} ({kekuatan_korelasi(k)} dari 1); "
+               f"{arah}. "
                f"{dekat} dari {n} mobil ({persen(dekat / n, 0)}) memiliki peringkat poin yang sama atau hanya "
                f"berbeda satu posisi dari peringkat kecepatannya.")
     mengapa = ("Penjelasan yang paling mungkin: mobil yang cepat di kualifikasi mendapat posisi start lebih depan sehingga "
