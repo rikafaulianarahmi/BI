@@ -53,9 +53,10 @@ F1_UAS/
 ├── uji_rbac.py              Uji hak akses setiap role
 ├── salin_ke_cloud.py        Menyalin data mart ke PostgreSQL online (Neon) untuk dashboard yang di-deploy
 ├── analisis_sql.py          Query tiga analisis langsung ke schema dw
-├── dashboard_streamlit.py   Dashboard BI (5 halaman, 6 KPI) yang membaca data mart dengan role dashboard_reader
+├── dashboard_streamlit.py   Dashboard BI (5 halaman, 12 KPI) yang membaca data mart dengan role dashboard_reader
 ├── insight.py               Perhitungan KPI dan kalimat insight otomatis untuk dashboard
-├── assets/                  Logo dan ilustrasi SVG dashboard (buatan sendiri)
+├── assets/                  Logo MyPit dan ilustrasi SVG (buatan sendiri); tim/ = logo tim, pembalap/ = foto
+│                            pembalap (opsional); sumber gambar di assets/SUMBER_GAMBAR.md
 ├── .streamlit/              Tema dashboard (config.toml); secrets.toml berisi password, tidak di-upload
 ├── hasil/                   Ekspor CSV dan Excel                                     [dibuat otomatis]
 ├── logs/                    Log tiap eksekusi, riwayat_eksekusi.csv, bukti uji RBAC  [dibuat otomatis]
@@ -170,9 +171,9 @@ di schema `dw`. Kolom data mart diberi tanda kutip agar tetap `NamaTim` saat dib
 - **Frekuensi:** setiap eksekusi pipeline (mingguan), sebelum ETL. Retensi 4 file terakhir.
 - **Format:** `pg_dump -Fc` (struktur + data + hak akses). Setiap file diperiksa dengan `pg_restore --list`.
 - **Lokasi:** `backup/` (bawaan), dapat diarahkan ke disk eksternal lewat `FOLDER_BACKUP` di `run_pipeline.bat`.
-- **RPO:** 1 minggu untuk database. Karena raw zone tidak pernah diubah dan ETL selalu menghasilkan data yang
-  sama, data warehouse juga bisa dibangun ulang penuh dari raw zone. Raw zone dan kode juga tersimpan di GitHub.
-- **RTO:** ≤ 30 menit. Pemulihan dari backup atau pembangunan ulang lewat ETL hanya butuh beberapa detik;
+- **RPO:** schema `dw` dan `mart` tidak kehilangan data, karena dapat dibangun ulang penuh dari raw zone (tidak pernah
+  diubah) dengan `python run_pipeline.py`. Schema `meta` (riwayat eksekusi): maksimal satu minggu (satu periode jadwal).
+- **RTO:** target maksimal 1 jam. Pemulihan dari backup atau pembangunan ulang lewat ETL hanya butuh beberapa detik;
   sisanya waktu deteksi dan tindakan Data Engineer.
 
 ## Menjalankan dashboard

@@ -98,3 +98,21 @@ Pengujian otomatis lewat browser (lebar 1280, 1366, 1440, 1920; musim Semua dan 
 | D20 | Keamanan tampilan: judul dan keterangan kartu KPI kini di-escape sebelum ditampilkan sebagai HTML (nama tim dari database tidak dapat menyisipkan HTML) |
 | D21 | Kartu insight tidak lagi bergulir: tinggi kartu menyesuaikan teks terpanjang (sisi depan atau belakang), sebab teks yang perlu digulir tidak dapat dibaca karena kartu langsung berbalik saat kursor masuk (temuan peneliti saat uji v2 online). Kalimat korelasi di insight dipendekkan |
 | D22 | Area konten sempit (layar 1024 px atau skala tampilan Windows 125-150% dengan panel kiri terbuka): kolom yang berisi grafik otomatis bertumpuk (kartu KPI di atas, grafik selebar halaman di bawah), sehingga grafik tidak terhimpit dan nama pembalap tidak terpotong di tengah kata (temuan uji v2 online pada lebar 1024 px) |
+
+
+## Tahap 7 (5 Des 2026) — v2.1, sesudah evaluasi (permintaan peneliti)
+
+Versi yang dievaluasi pada SUS sesi 2 (2 Des 2026) ditandai dengan tag `v2.0-evaluasi`. Perubahan di bawah ini
+dibuat **sesudah** seluruh evaluasi selesai, bersifat tampilan, dan tidak ikut diukur oleh SUS maupun Heuristic
+Evaluation. Data, KPI, filter, dan insight tidak berubah.
+
+| No | Perubahan |
+|----|-----------|
+| D23 | Kepala halaman lebih besar (tinggi minimal 176 px, judul 32 px, lencana "Untuk" dan "Tim disorot" tersusun dalam satu baris). Banner kepala diganti ilustrasi lintasan dengan siluet mobil balap |
+| D24 | Panel kiri lebih lebar (272 → 320 px); menu halaman, label filter, dan tombol berhuruf lebih besar |
+| D25 | Latar aplikasi bertema balap: siluet mobil, lintasan, garis kecepatan, dan bendera finis yang samar di atas gradasi merah-putih (assets/latar_f1.svg). Semua ilustrasi dibuat sendiri, bukan foto atau livery tim tertentu |
+| D26 | Detail tim: tabel "Pembalap tim ini" diganti kartu pembalap (poin balapan utama, menang, podium, tidak finis, musim, jumlah balapan); kartu pembalap dengan poin terbanyak berbingkai merah. Foto diambil dari assets/pembalap/ bila disediakan; bila tidak ada, ilustrasi helm. Grafik "Poin per musim" kini selebar halaman |
+| D27 | Logo tim dan foto pembalap dapat ditambahkan tanpa mengubah kode (assets/tim/, assets/pembalap/; daftar nama file di BACA_SAYA.md masing-masing folder, sumber dan lisensi dicatat di assets/SUMBER_GAMBAR.md) |
+| D28 | Grafik tren: sumbu tahun dibuat kuantitatif agar setiap label nama tim dihubungkan ke titik ujung garisnya dengan garis tipis; label yang berdekatan disebar merata di sekitar ujungnya. Sebelumnya label Williams dan Racing Bulls berada jauh dari garisnya sehingga garisnya tampak hilang (garisnya ada, tetapi berada di dasar grafik karena poin Williams 2021–2024 hanya 8–28) |
+| D29 | Grafik "Tim mana yang paling sering tidak finis?": tim disorot ditandai latar merah muda di belakang barisnya; batang tidak lagi diberi garis tepi, karena garis tepi menimpa tepi batang sehingga segmen merah tampak terpotong |
+| D30 | 12 logo tim dari peneliti dipasang di assets/tim/ (dipotong persegi 256×256 px); logo tampil di kartu KPI, kartu juara tiap musim, profil Detail tim, dan perbandingan tim |
