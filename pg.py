@@ -1,24 +1,10 @@
-"""Lapisan akses PostgreSQL untuk proyek MyPit.
+"""Akses PostgreSQL untuk proyek MyPit lewat psql, pg_dump, dan pg_restore.
 
-Semua komunikasi dengan database memakai klien resmi PostgreSQL yang ikut terpasang bersama server:
-    psql        menjalankan perintah SQL dan memuat data (perintah COPY)
-    pg_dump     membuat backup
-    pg_restore  memulihkan backup
-Pipeline ETL, backup, dan restore hanya memakai program-program itu.
+Bila psql tidak ada (mis. di Streamlit Community Cloud), query_df() memakai psycopg.
 
-Pengecualian: dashboard yang di-deploy ke Streamlit Community Cloud tidak memiliki psql. Bila psql tidak
-ditemukan, query_df() membaca data lewat library psycopg (dengan perintah COPY ... TO STDOUT CSV, yaitu format
-yang sama dengan keluaran psql --csv), sehingga DataFrame yang dihasilkan identik.
-
-Pengaturan koneksi (boleh diubah lewat environment variable):
-    MYPIT_PG_HOST      bawaan: localhost
-    MYPIT_PG_PORT      bawaan: 5432
-    MYPIT_PG_DB        bawaan: mypit_dw
-    MYPIT_PG_USER      bawaan: etl_engineer
-    MYPIT_PG_PASSWORD  bila kosong, password dibaca dari file pgpass (dibuat oleh setup_database.py)
-    MYPIT_PG_SSLMODE   mis. "require" untuk server online (Neon); kosong untuk server lokal
-    MYPIT_PG_BIN       folder bin PostgreSQL, bila psql tidak ditemukan otomatis
-    MYPIT_PG_DRIVER    "psycopg" untuk memaksa query_df() memakai psycopg (dipakai saat pengujian)
+Environment variable: MYPIT_PG_HOST (localhost), MYPIT_PG_PORT (5432), MYPIT_PG_DB (mypit_dw),
+MYPIT_PG_USER (etl_engineer), MYPIT_PG_PASSWORD (bila kosong dibaca dari pgpass), MYPIT_PG_SSLMODE,
+MYPIT_PG_BIN, dan MYPIT_PG_DRIVER.
 """
 import glob
 import io
@@ -135,8 +121,7 @@ def query_df(sql, env=None):
 
 
 def _query_df_psycopg(sql, env):
-    """Sama dengan query_df(), tetapi lewat library psycopg. Data diambil dengan COPY ... TO STDOUT (CSV + header)
-    agar teks yang dibaca pandas sama persis dengan keluaran psql --csv. Hak baca saja dijamin oleh role (RBAC)."""
+    """Sama dengan query_df(), tetapi lewat psycopg (COPY ... TO STDOUT CSV)."""
     try:
         import psycopg
     except ImportError as e:

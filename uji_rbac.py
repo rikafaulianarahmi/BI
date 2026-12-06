@@ -1,14 +1,7 @@
-"""Uji RBAC (Role-Based Access Control) database MyPit, sekaligus bahan demo ke dosen.
+"""Uji RBAC database MyPit: setiap role mencoba aksi baca/tulis, hasilnya dibandingkan dengan rancangan.
 
-Setiap role mencoba beberapa aksi. Hasilnya dibandingkan dengan hak akses yang dirancang:
-    etl_engineer     : boleh membaca dan menulis semua schema (menjalankan pipeline)
-    data_analyst     : hanya membaca dw, mart, meta; tidak boleh membaca staging; tidak boleh mengubah data
-    dashboard_reader : hanya membaca mart (+ riwayat eksekusi di meta); tidak boleh membaca dw/staging
-Aksi tulis dijalankan di dalam transaksi yang selalu dibatalkan (ROLLBACK), jadi data tidak berubah.
-
-Pemakaian:  python uji_rbac.py
-Anda akan diminta password data_analyst dan dashboard_reader (password etl_engineer dibaca dari pgpass).
-Hasil juga disimpan ke logs/uji_rbac_<tanggal_jam>.txt sebagai bukti.
+Aksi tulis dijalankan dalam transaksi yang selalu di-ROLLBACK. Hasil disimpan ke logs/uji_rbac_<waktu>.txt.
+Pemakaian: python uji_rbac.py
 """
 import getpass
 import sys

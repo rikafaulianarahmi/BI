@@ -1,20 +1,9 @@
-"""Runner pipeline MyPit: dijalankan Windows Task Scheduler setiap Senin pukul 02:00 (lewat run_pipeline.bat).
+"""Pipeline MyPit: backup lalu ETL. Dijalankan Task Scheduler setiap Senin 02.00 lewat run_pipeline.bat.
 
-Penjadwalan berbasis DEPENDENSI, bukan jam:
-    [1] BACKUP  ->  berhasil?  ->  [2] ETL (extract, staging, transform, validasi, load, data mart, ekspor)
-Tahap 2 langsung dimulai begitu tahap 1 terbukti berhasil. Tidak ada jeda tunggu, dan ETL tidak
-mungkin berjalan sebelum backup selesai. Bila backup gagal, ETL tidak dijalankan.
+ETL hanya dijalankan bila backup berhasil. Gangguan sementara dicoba ulang maks. 3 kali (jeda 5 menit);
+kesalahan data tidak dicoba ulang. Setiap eksekusi dicatat di logs/riwayat_eksekusi.csv.
 
-Coba ulang (retry) hanya untuk gangguan SEMENTARA, misalnya server PostgreSQL belum menyala, disk backup belum
-tersambung, atau file sumber belum selesai disalin. Tiap tahap dicoba ulang maksimal 3 kali dengan jeda 5 menit.
-Kesalahan DATA (uji validasi gagal, struktur kolom berubah) TIDAK dicoba ulang, karena hasilnya pasti sama.
-Proses langsung berhenti dan harus diperiksa Data Engineer.
-
-Setiap eksekusi (berhasil atau gagal) dicatat ke logs/riwayat_eksekusi.csv dan logs/etl_<run_id>.log.
-
-Pemakaian:
-    python run_pipeline.py
-    python run_pipeline.py --backup "E:\\MyPit_backup"
+Pemakaian: python run_pipeline.py [--backup FOLDER]
 """
 import csv
 import logging

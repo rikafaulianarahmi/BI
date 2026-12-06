@@ -55,6 +55,9 @@ F1_UAS/
 ├── analisis_sql.py          Query tiga analisis langsung ke schema dw
 ├── dashboard_streamlit.py   Dashboard BI (5 halaman, 12 KPI) yang membaca data mart dengan role dashboard_reader
 ├── insight.py               Perhitungan KPI dan kalimat insight otomatis untuk dashboard
+├── analisis_sus.py          Analisis skor SUS sesi 1 dan 2 (statistik dan grafik per responden)
+├── evaluasi/                Ekspor jawaban SUS (kode responden anonim), skor_sus.csv, grafik
+├── docs/diagram/            Kode PlantUML diagram arsitektur, galaxy schema, storage; wireframe
 ├── assets/                  Logo MyPit dan ilustrasi SVG (buatan sendiri); tim/ = logo tim, pembalap/ = foto
 │                            pembalap (opsional); sumber gambar di assets/SUMBER_GAMBAR.md
 ├── .streamlit/              Tema dashboard (config.toml); secrets.toml berisi password, tidak di-upload

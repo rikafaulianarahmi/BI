@@ -1,15 +1,7 @@
-"""Memulihkan (restore) database data warehouse MyPit dari file backup (disaster recovery).
+"""Memulihkan database mypit_dw dari file backup (pg_restore --clean --single-transaction).
 
-Dipakai bila data di database rusak, terhapus, atau salah dimuat.
-Langkah:
-  1. Periksa file backup (harus terbaca dan memuat 9 tabel dw + 4 tabel mart)
-  2. Bila database masih bisa dibaca, buat dulu cadangan kondisi saat ini (backup/mypit_dw_sebelum_pulih.dump)
-  3. pg_restore --clean --single-transaction: isi database diganti dengan isi backup dalam satu transaksi
-     (berhasil seluruhnya atau tidak sama sekali)
-
-Pemakaian:
-    python pulihkan_backup.py                          (pakai backup TERBARU di folder backup/)
-    python pulihkan_backup.py --file backup\\mypit_dw_20261123_020001.dump
+Kondisi database saat ini dicadangkan dulu ke backup/mypit_dw_sebelum_pulih.dump.
+Pemakaian: python pulihkan_backup.py [--file FILE]  (bawaan: backup terbaru)
 """
 import argparse
 import logging
@@ -39,8 +31,7 @@ def pulihkan(folder_backup, file_backup=None):
         raise RuntimeError(f"File {sumber.name} tidak lengkap (dw {n_dw}/9, mart {n_mart}/4); pilih file lain dengan --file")
     log.info("File backup valid: %s (data %d tabel dw + %d tabel mart)", sumber, n_dw, n_mart)
 
-    # Kondisi saat ini ditulis dulu ke file sementara dan baru diberi nama "sebelum_pulih" SETELAH pemulihan berhasil.
-    # Dengan begitu file sebelum_pulih.dump tetap bisa dipakai sebagai sumber (--file) tanpa tertimpa sebelum dibaca.
+    # kondisi saat ini ditulis ke file sementara, baru diberi nama "sebelum_pulih" setelah pemulihan berhasil
     cadangan = folder_backup / "mypit_dw_sebelum_pulih.dump"
     sementara = folder_backup / "mypit_dw_sebelum_pulih.tmp"
     p = subprocess.run([pg.cari_program("pg_dump"), "-Fc", "-f", str(sementara)], capture_output=True, env=pg.lingkungan())

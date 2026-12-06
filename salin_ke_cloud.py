@@ -1,17 +1,9 @@
-"""Menyalin data mart MyPit dari PostgreSQL lokal ke PostgreSQL online (Neon) untuk dashboard yang di-deploy.
+"""Menyalin 4 tabel data mart dan meta.etl_run_log dari PostgreSQL lokal ke Neon untuk dashboard online.
 
-Yang disalin hanya data yang dibaca dashboard: 4 tabel schema mart + meta.etl_run_log.
-Schema staging dan dw TIDAK disalin; data warehouse lengkap tetap di laptop.
-Di server online dibuat role dashboard_reader yang hanya boleh membaca mart (sama dengan RBAC lokal).
+Di server online dibuat role dashboard_reader yang hanya dapat membaca. Password tidak disimpan;
+ringkasan hasil ditulis ke logs/salin_cloud_<waktu>.txt.
 
-Pemakaian:  python salin_ke_cloud.py
-Anda akan diminta:
-  1. connection string Neon milik akun pemilik (tombol "Connect" di console Neon)
-  2. password baru untuk dashboard_reader di server online. Tekan Enter tanpa mengetik apa pun agar skrip
-     membuat password acak yang kuat (Neon mewajibkan entropi minimal 60 bit, kira-kira 12+ karakter campuran).
-Password tidak disimpan ke file mana pun. Ringkasan hasil (tanpa password) disimpan ke logs/salin_cloud_<waktu>.txt.
-
-Skrip aman dijalankan ulang: tabel lama di server online dihapus lalu dibuat ulang dalam satu transaksi.
+Pemakaian: python salin_ke_cloud.py
 """
 import getpass
 import os

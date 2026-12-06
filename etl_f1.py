@@ -1,28 +1,9 @@
-"""ETL MyPit: data hasil balapan F1 2021-2025 -> data warehouse dimensional (galaxy schema) + data mart di PostgreSQL.
+"""ETL MyPit: data hasil balapan F1 2021-2025 ke data warehouse (galaxy schema) dan data mart PostgreSQL.
 
-Database: mypit_dw (PostgreSQL), dengan 4 schema sesuai lapisan arsitektur:
-    staging  data hasil extract apa adanya (belum ditransformasi)
-    dw       inti data warehouse: 6 dimensi + 3 fakta (galaxy schema)
-    mart     4 data mart untuk dashboard Streamlit
-    meta     metadata: riwayat eksekusi, hasil uji, sumber data, lineage
+Tahap: extract -> staging -> transform (T1-T12) -> validasi V01-V13 -> load, data mart, dan validasi V14-V17
+dalam satu transaksi -> ekspor CSV/Excel.
 
-Alur (setiap tahap baru jalan bila tahap sebelumnya berhasil):
-    1. EXTRACT    baca CSV sumber (raw zone), filter musim, catat jumlah baris dan sidik file (SHA-256)
-    2. STAGING    simpan hasil extract apa adanya ke schema staging
-    3. TRANSFORM  baca dari staging, jalankan aturan T1-T12 (T11 dan T12 baru di UAS)
-    4. VALIDASI   13 uji sebelum load (V01-V13); satu gagal = proses berhenti
-    5. LOAD       dalam SATU TRANSAKSI: tabel dw dibuat ulang, data dimuat (COPY), data mart dibuat,
-                  4 uji sesudah load (V14-V17), metadata dicatat. Bila ada yang gagal, seluruh transaksi
-                  dibatalkan (rollback) sehingga data lama tetap utuh.
-    6. EKSPOR     CSV dan Excel ke folder hasil/
-
-Pemakaian (dari folder proyek; database harus sudah dibuat dengan setup_database.py):
-    python etl_f1.py
-Biasanya dijalankan lewat run_pipeline.py (backup dulu, lalu ETL).
-
-PENTING:
-  - F1_DATASET = CSV asli dari Kaggle (jtrotman/formula-1-race-data). JANGAN pakai file yang pernah disimpan ulang di Excel.
-  - f1db_csv   = isi f1db-csv.zip (rilis F1DB, https://github.com/f1db/f1db, lisensi CC BY 4.0).
+Pemakaian: python etl_f1.py  (biasanya lewat run_pipeline.py)
 """
 import argparse
 import hashlib
@@ -36,15 +17,15 @@ from pathlib import Path
 
 import pandas as pd
 
-BASE = Path(__file__).resolve().parent          # folder proyek (tempat file ini berada)
+BASE = Path(__file__).resolve().parent
 sys.path.insert(0, str(BASE))
-import pg  # noqa: E402  (lapisan akses PostgreSQL)
+import pg  # noqa: E402
 
 log = logging.getLogger("mypit")
 
 
 # ======================= KONFIGURASI =======================
-TAHUN_AWAL, TAHUN_AKHIR = 2021, 2025            # cakupan analisis (lihat bagian Scope di laporan)
+TAHUN_AWAL, TAHUN_AKHIR = 2021, 2025            # cakupan musim
 
 FILE_INTERNAL = ["races.csv", "results.csv", "sprint_results.csv", "qualifying.csv", "drivers.csv",
                  "constructors.csv", "circuits.csv", "status.csv",
@@ -52,18 +33,16 @@ FILE_INTERNAL = ["races.csv", "results.csv", "sprint_results.csv", "qualifying.c
 FILE_F1DB = ["f1db-seasons-entrants-constructors.csv", "f1db-seasons-entrants-chassis.csv", "f1db-chassis.csv",
              "f1db-seasons-entrants-engines.csv", "f1db-engines.csv", "f1db-engine-manufacturers.csv"]
 
-# T9: GrupTim = lini tim yang sama walau berganti nama (rujukan: f1db-constructors-chronology.csv)
-GRUP_TIM = {"Alfa Romeo": "Sauber", "Sauber": "Sauber",                    # alfa-romeo (2019-2023) -> kick-sauber (2024-2025)
-            "AlphaTauri": "Racing Bulls", "RB F1 Team": "Racing Bulls"}    # alphatauri -> rb (2024) -> racing-bulls (2025)
+# T9: tim yang berganti nama disatukan dalam GrupTim
+GRUP_TIM = {"Alfa Romeo": "Sauber", "Sauber": "Sauber",
+            "AlphaTauri": "Racing Bulls", "RB F1 Team": "Racing Bulls"}
 
 # T10: nama tim di dataset Kaggle -> id tim di F1DB
 MAP_F1DB = {"Alfa Romeo": "alfa-romeo", "AlphaTauri": "alphatauri", "Alpine F1 Team": "alpine",
             "Aston Martin": "aston-martin", "Ferrari": "ferrari", "Haas F1 Team": "haas", "McLaren": "mclaren",
             "Mercedes": "mercedes", "Red Bull": "red-bull", "Sauber": "kick-sauber", "Williams": "williams"}
 
-# T11 (BARU): kategori penyebab hasil akhir. Aturan bisnis yang ditetapkan Data Steward:
-#   kategori ditentukan dari teks status, bukan tebakan. Status yang penyebabnya tidak jelas -> "Lainnya".
-#   Status baru yang belum terdaftar membuat uji V10 gagal, sehingga harus diklasifikasikan dulu.
+# T11: kategori penyebab hasil akhir dari teks status; status baru yang belum terdaftar membuat V10 gagal
 KATEGORI_STATUS = {
     "Insiden": ["Accident", "Collision", "Collision damage", "Spun off", "Damage"],
     "Teknis": ["Brakes", "Cooling system", "Differential", "Driveshaft", "Electrical", "Engine", "Exhaust",
@@ -75,8 +54,7 @@ KATEGORI_STATUS = {
     "Lainnya": ["Retired", "Withdrew", "Illness", "Puncture"],   # Retired: sebab tidak disebut; Puncture: ban dari pemasok ban
 }
 
-# T12 (BARU): GrupPemasokMesin. Honda (2021), RBPT (2022), dan Honda RBPT (2023-2025) adalah satu lini power unit
-# buatan Honda, jadi disatukan agar analisis keandalan per pemasok tidak terpecah.
+# T12: Honda, RBPT, dan Honda RBPT adalah satu lini power unit Honda
 GRUP_MESIN = {"Honda": "Honda RBPT", "RBPT": "Honda RBPT", "Honda RBPT": "Honda RBPT"}
 
 
@@ -391,7 +369,7 @@ CREATE TABLE dw.fact_qualifying (
     SelisihKePolePersen DOUBLE PRECISION);
 """
 
-# Tabel metadata (data governance) bersifat permanen: riwayatnya terus bertambah setiap eksekusi sukses.
+# tabel meta tidak dibuat ulang; riwayatnya bertambah setiap eksekusi sukses
 DDL_META = """
 CREATE TABLE IF NOT EXISTS meta.etl_run_log (
     run_id TEXT PRIMARY KEY, mulai TIMESTAMP, selesai TIMESTAMP, durasi_detik NUMERIC(10,2), status TEXT,
@@ -485,8 +463,7 @@ def sidik_terakhir():
 
 
 def load(tables, catatan, uji, run_id, mulai, sidik):
-    """Load ke PostgreSQL dalam SATU transaksi: dw + data mart + uji V14-V17 + metadata.
-    Bila satu langkah gagal, PostgreSQL membatalkan semuanya (rollback) dan data lama tetap utuh."""
+    """Load dw, data mart, uji V14-V17, dan metadata dalam satu transaksi; bila gagal, semuanya dibatalkan."""
     lama = sidik_terakhir()
     berubah = "eksekusi pertama" if lama is None else ("ya" if lama != sidik else "tidak")
     log.info("Perubahan data sumber dibanding eksekusi sukses terakhir: %s", berubah)

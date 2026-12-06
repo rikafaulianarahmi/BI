@@ -1,0 +1,86 @@
+@startuml arsitektur_dw_mypit
+title Arsitektur Data Warehouse MyPit
+
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam packageStyle folder
+skinparam ArrowColor #181818
+skinparam componentStyle rectangle
+
+package "1. SUMBER DATA" as SUMBER {
+  database "Formula 1 Race Data\n(jtrotman, Kaggle)\n10 CSV dibaca" as KAGGLE
+  database "F1DB v2026.17.0\n(GitHub, CC BY 4.0)\n6 CSV dibaca" as F1DB
+}
+
+rectangle "ORKESTRASI\nWindows Task Scheduler, Senin 02.00\nrun_pipeline.py: 1) backup pg_dump  2) ETL\ncoba ulang maks. 3x tiap 5 menit" as ORK
+
+package "2. RAW ZONE (berkas asli, tidak diubah)" as RAW {
+  folder "F1_DATASET/" as F1DS
+  folder "f1db_csv/" as F1CSV
+}
+
+package "4. ETL (etl_f1.py, Python + pandas)" as ETL {
+  component "Transform\n12 aturan (T1-T12)" as TRF
+  component "Validasi\n13 uji sebelum load\ngagal = berhenti" as VAL
+  component "Load dalam 1 transaksi\n4 uji sesudah load\ngagal = rollback" as LOAD
+}
+
+node "PostgreSQL 18 - database mypit_dw (laptop)" as PG {
+  package "3. STAGING (schema staging)" as STG {
+    database "16 tabel\n8.412 baris" as STGDB
+  }
+  package "5. DATA WAREHOUSE (schema dw, galaxy schema)" as DW {
+    database "6 tabel dimensi\ndim_race 114, dim_driver 35,\ndim_constructor 12, dim_status 50,\ndim_car 50, dim_engine 18" as DIM
+    database "3 tabel fakta\nfact_results 2.278,\nfact_sprint_results 480,\nfact_qualifying 2.277" as FACT
+  }
+  package "6. DATA MART (schema mart)" as MART {
+    database "mart_poin_tim 50\nmart_poin_pembalap 110\nmart_hasil_balapan 2.278\nmart_kecepatan_mobil 50" as MARTDB
+  }
+  package "METADATA (schema meta)" as META {
+    database "etl_run_log, etl_validasi_log,\netl_sumber_log, meta_lineage" as METADB
+  }
+}
+
+package "7. AKSES DAN PENGGUNA" as AKSES {
+  component "Dashboard Streamlit lokal\n(role dashboard_reader)" as DASH
+  component "SQL + ekspor CSV/Excel\n(role data_analyst)" as SQLX
+  rectangle "Team Principal, Technical Director,\nRace Operations, Commercial and Partnerships" as STAKE
+  rectangle "Analis data\n(Performance Analysis)" as ANALIS
+}
+
+package "8. PENYAJIAN DARING (untuk evaluasi usability)" as DARING {
+  database "Neon - PostgreSQL 18 (cloud)\n4 tabel mart + meta.etl_run_log\nrole dashboard_reader (hanya baca)" as NEON
+  component "Dashboard daring\nStreamlit Community Cloud" as DASHC
+  rectangle "Evaluator Heuristic Evaluation\ndan responden SUS" as EVAL
+}
+
+KAGGLE --> F1DS : diunduh
+F1DB --> F1CSV : diunduh
+ORK ..> ETL : memicu ETL\nsetelah backup berhasil
+F1DS --> STGDB : extract: filter 2021-2025,\nsidik SHA-256
+F1CSV --> STGDB
+STGDB --> TRF : dibaca dari staging
+TRF -right-> VAL
+VAL -right-> LOAD
+KAGGLE -[hidden]right- F1DB
+F1DS -[hidden]right- F1CSV
+STG -[hidden]right- DW
+DW -[hidden]right- META
+DASH -[hidden]right- SQLX
+LOAD --> DIM : dimensi dulu
+LOAD --> FACT : lalu fakta
+LOAD ..> METADB : log dan hasil uji
+DIM --> MARTDB : agregasi SQL
+FACT --> MARTDB
+MARTDB --> DASH : hanya baca
+METADB ..> DASH : waktu pembaruan data
+MARTDB --> SQLX
+FACT --> SQLX
+DASH --> STAKE
+SQLX --> ANALIS
+MARTDB ..> NEON : salin_ke_cloud.py\n(dijalankan manual)
+METADB ..> NEON
+NEON --> DASHC : hanya baca
+DASHC --> EVAL
+@enduml

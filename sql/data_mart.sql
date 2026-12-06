@@ -1,15 +1,9 @@
--- =====================================================================
--- DATA MART MyPit (PostgreSQL) - dibuat ulang otomatis oleh etl_f1.py setiap eksekusi,
--- di dalam transaksi yang sama dengan load data warehouse.
--- Sumber: tabel fakta dan dimensi di schema dw (bukan file mentah).
--- Dipakai oleh dashboard Streamlit (akun dashboard_reader hanya boleh membaca schema mart).
--- Nama kolom diberi tanda kutip agar huruf besar-kecilnya tetap rapi saat dibaca dashboard.
--- Peringkat memakai RANK(): poin sama = peringkat sama.
--- =====================================================================
+-- Data mart MyPit, dibuat ulang oleh etl_f1.py dalam transaksi yang sama dengan load data warehouse.
+-- Sumber: schema dw. Peringkat memakai RANK() (poin sama = peringkat sama).
 DROP TABLE IF EXISTS mart.mart_poin_tim, mart.mart_poin_pembalap, mart.mart_hasil_balapan, mart.mart_kecepatan_mobil;
 
 -- ---------------------------------------------------------------------
--- 1. mart_poin_tim -> Halaman Tren Poin (Analisis UTS 1)
+-- 1. mart_poin_tim -> halaman Tren poin (Analisis 1)
 --    Satu baris = satu tim pada satu musim. Poin = balapan utama + sprint.
 -- ---------------------------------------------------------------------
 CREATE TABLE mart.mart_poin_tim (
@@ -38,7 +32,7 @@ LEFT JOIN sprint s ON s.Tahun = b.Tahun AND s.constructorId = b.constructorId
 JOIN dw.dim_constructor c ON c.constructorId = b.constructorId;
 
 -- ---------------------------------------------------------------------
--- 2. mart_poin_pembalap -> Halaman Tren Poin (Analisis UTS 1)
+-- 2. mart_poin_pembalap -> halaman Tren poin (Analisis 1)
 --    Satu baris = satu pembalap pada satu musim. Kolom Tim = semua tim yang dibela pada musim itu.
 -- ---------------------------------------------------------------------
 CREATE TABLE mart.mart_poin_pembalap (
@@ -70,7 +64,7 @@ LEFT JOIN sprint s ON s.Tahun = b.Tahun AND s.driverId = b.driverId
 JOIN dw.dim_driver d ON d.driverId = b.driverId;
 
 -- ---------------------------------------------------------------------
--- 3. mart_hasil_balapan -> Halaman Keandalan dan Detail Tim (Analisis UTS 2)
+-- 3. mart_hasil_balapan -> halaman Keandalan dan Detail tim (Analisis 2)
 --    Satu baris = satu pembalap pada satu balapan UTAMA (sama dengan grain fact_results).
 --    Kolom penanda 0/1 memudahkan perhitungan jumlah dan persentase di dashboard.
 -- ---------------------------------------------------------------------
@@ -100,7 +94,7 @@ JOIN dw.dim_engine e      ON e.engineId = f.engineId
 JOIN dw.dim_status s      ON s.statusId = f.statusId;
 
 -- ---------------------------------------------------------------------
--- 4. mart_kecepatan_mobil -> Halaman Kecepatan vs Hasil (Analisis UTS 3)
+-- 4. mart_kecepatan_mobil -> halaman Kecepatan vs hasil (Analisis 3)
 --    Satu baris = satu mobil (tim x musim). Di tiap balapan diambil pembalap tim yang paling cepat,
 --    lalu dirata-rata per mobil. SelisihPeringkat > 0 berarti hasil poin LEBIH BAIK daripada kecepatannya.
 -- ---------------------------------------------------------------------

@@ -1,12 +1,6 @@
-"""Backup database data warehouse MyPit (PostgreSQL, database mypit_dw) dengan pengecekan hasil.
+"""Backup database mypit_dw dengan pg_dump (-Fc), cek isi file, dan retensi N backup terakhir (bawaan 4).
 
-- Memakai pg_dump format custom (-Fc): satu file terkompresi berisi struktur, data, dan hak akses.
-- Setiap file backup diperiksa dengan pg_restore --list: harus terbaca dan memuat data 9 tabel dw + 4 tabel mart.
-- Retensi: hanya N backup terakhir yang disimpan (bawaan 4 = sekitar 1 bulan untuk jadwal mingguan).
-
-Pemakaian:
-    python backup.py                              (folder backup bawaan: backup/)
-    python backup.py --backup "E:\\MyPit_backup"   (disk eksternal, sesuai rancangan UTS)
+Pemakaian: python backup.py [--backup FOLDER]
 """
 import argparse
 import logging

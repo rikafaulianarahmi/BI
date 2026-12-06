@@ -66,7 +66,7 @@ GROUP BY e.PemasokMesin
 ORDER BY Persen DESC;
 """)
 
-# Analisis 2d (UAS) - Kategori penyebab (T11) dan keandalan per grup pemasok mesin (T12)
+# Analisis 2d - Kategori penyebab (T11) dan keandalan per grup pemasok mesin (T12)
 tampil("2d. Tingkat gagal teknis dan insiden per grup pemasok mesin (KategoriStatus)", """
 SELECT e.GrupPemasokMesin,
        COUNT(*) AS JumlahEntri,

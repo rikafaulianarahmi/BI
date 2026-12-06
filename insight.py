@@ -1,14 +1,11 @@
-"""Insight otomatis dashboard MyPit.
+"""Insight otomatis dashboard MyPit: apa yang terjadi, mengapa, dampak, dan rekomendasi dari data mart.
 
-Setiap fungsi menerima DataFrame data mart yang SUDAH disaring (musim terpilih) dan mengembalikan dict
-berpola UAS: terjadi -> mengapa -> dampak -> rekomendasi, ditambah stakeholder yang dituju.
-Semua kalimat dibentuk dari angka data mart, sehingga dapat ditelusuri ke sumbernya.
-Modul ini tidak bergantung pada Streamlit/Altair, jadi dapat diuji terpisah dengan pandas saja.
+Tidak bergantung pada Streamlit, sehingga dapat diuji terpisah.
 """
 import pandas as pd
 
 
-# ---------------------------------------------------------------- format angka gaya Indonesia (dipakai juga oleh dashboard)
+# ---------------------------------------------------------------- format angka gaya Indonesia
 def angka(x, des=1):
     """3244.5 -> '3.244,5' ; bila des=1, ',0' di belakang dihilangkan (833.0 -> '833')."""
     if x is None or pd.isna(x):
@@ -58,7 +55,7 @@ def status_id(status):
 KATA_KORELASI = {"hubungan kuat": "kuat", "hubungan sedang": "sedang", "hubungan lemah": "lemah"}
 
 
-# ---------------------------------------------------------------- perhitungan dasar (sama dengan definisi KPI pada laporan, Tabel 20)
+# ---------------------------------------------------------------- perhitungan dasar KPI
 def peringkat(df, kolom_nama, kolom_poin="TotalPoin"):
     return (df.groupby(kolom_nama, as_index=False)[kolom_poin].sum()
               .sort_values(kolom_poin, ascending=False, ignore_index=True))
@@ -72,8 +69,7 @@ def korelasi_peringkat(mobil):
 
 
 def kekuatan_korelasi(k):
-    """Kekuatan hubungan untuk ditampilkan (0-1, tanpa tanda). Arah hubungan dijelaskan dengan kalimat, karena
-    tanda minus pada korelasi kecepatan-poin mudah dikira 'buruk' (temuan M06)."""
+    """Kekuatan hubungan (0-1, tanpa tanda); arahnya dijelaskan dengan kalimat (perbaikan M06)."""
     return "-" if k is None or pd.isna(k) else angka(abs(k), 2)
 
 

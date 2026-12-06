@@ -1,0 +1,53 @@
+2026-12-05 23:50:06 | INFO    | ==== PIPELINE MyPit run_id=20261205_235006 ====
+2026-12-05 23:50:06 | INFO    | >>> Tahap 1: BACKUP database ke D:\TEKNOLOGI INFORMASI\SEMESTER 5\BI\F1_UAS\backup
+2026-12-05 23:50:07 | INFO    | Backup OK: D:\TEKNOLOGI INFORMASI\SEMESTER 5\BI\F1_UAS\backup\mypit_dw_20261205_235006.dump (data 9 tabel dw + 4 tabel mart, 294 KB)
+2026-12-05 23:50:07 | INFO    | Retensi: backup lama dihapus mypit_dw_20261118_220147.dump
+2026-12-05 23:50:07 | INFO    | Backup tersimpan: 4 (maksimal 4)
+2026-12-05 23:50:07 | INFO    | >>> Tahap 2: ETL (dimulai langsung karena backup berhasil)
+2026-12-05 23:50:07 | INFO    | ==== ETL MyPit run_id=20261205_235006 | musim 2021-2025 | PostgreSQL localhost:5432/mypit_dw ====
+2026-12-05 23:50:07 | INFO    | ---- MULAI  1. EXTRACT
+2026-12-05 23:50:07 | WARNING | ETL gagal karena gangguan sementara (FileNotFoundError: [Errno 2] No such file or directory: 'D:\\TEKNOLOGI INFORMASI\\SEMESTER 5\\BI\\F1_UAS\\F1_DATASET\\status.csv'). Coba ulang 1/3 dalam 0.1 menit.
+2026-12-05 23:50:13 | INFO    | ==== ETL MyPit run_id=20261205_235006 | musim 2021-2025 | PostgreSQL localhost:5432/mypit_dw ====
+2026-12-05 23:50:13 | INFO    | ---- MULAI  1. EXTRACT
+2026-12-05 23:50:13 | WARNING | ETL gagal karena gangguan sementara (FileNotFoundError: [Errno 2] No such file or directory: 'D:\\TEKNOLOGI INFORMASI\\SEMESTER 5\\BI\\F1_UAS\\F1_DATASET\\status.csv'). Coba ulang 2/3 dalam 0.1 menit.
+2026-12-05 23:50:19 | INFO    | ==== ETL MyPit run_id=20261205_235006 | musim 2021-2025 | PostgreSQL localhost:5432/mypit_dw ====
+2026-12-05 23:50:19 | INFO    | ---- MULAI  1. EXTRACT
+2026-12-05 23:50:19 | WARNING | ETL gagal karena gangguan sementara (FileNotFoundError: [Errno 2] No such file or directory: 'D:\\TEKNOLOGI INFORMASI\\SEMESTER 5\\BI\\F1_UAS\\F1_DATASET\\status.csv'). Coba ulang 3/3 dalam 0.1 menit.
+2026-12-05 23:50:25 | INFO    | ==== ETL MyPit run_id=20261205_235006 | musim 2021-2025 | PostgreSQL localhost:5432/mypit_dw ====
+2026-12-05 23:50:25 | INFO    | ---- MULAI  1. EXTRACT
+2026-12-05 23:50:25 | ERROR   | ==== PIPELINE GAGAL di 2. ETL: [Errno 2] No such file or directory: 'D:\\TEKNOLOGI INFORMASI\\SEMESTER 5\\BI\\F1_UAS\\F1_DATASET\\status.csv'. Data lama di database tidak diubah. ====
+Traceback (most recent call last):
+  File "D:\TEKNOLOGI INFORMASI\SEMESTER 5\BI\F1_UAS\run_pipeline.py", line 86, in main
+    ringkas, hasil["percobaan_etl"] = coba(
+                                      ^^^^^
+  File "D:\TEKNOLOGI INFORMASI\SEMESTER 5\BI\F1_UAS\run_pipeline.py", line 39, in coba
+    return fungsi(), percobaan
+           ^^^^^^^^
+  File "D:\TEKNOLOGI INFORMASI\SEMESTER 5\BI\F1_UAS\run_pipeline.py", line 87, in <lambda>
+    "ETL", lambda: jalankan_etl(Path(a.sumber), Path(a.f1db), Path(a.hasil), run_id, a.log),
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\TEKNOLOGI INFORMASI\SEMESTER 5\BI\F1_UAS\etl_f1.py", line 573, in jalankan_etl
+    stg, catatan = extract(src, f1db)
+                   ^^^^^^^^^^^^^^^^^^
+  File "D:\TEKNOLOGI INFORMASI\SEMESTER 5\BI\F1_UAS\etl_f1.py", line 131, in extract
+    mentah[f[:-4]] = rd(f)
+                     ^^^^^
+  File "D:\TEKNOLOGI INFORMASI\SEMESTER 5\BI\F1_UAS\etl_f1.py", line 127, in <lambda>
+    rd = lambda f: pd.read_csv(src / f, na_values=["\\N"], encoding="utf-8")   # \N = nilai kosong (T2)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Acer\AppData\Local\Programs\Python\Python311\Lib\site-packages\pandas\io\parsers\readers.py", line 872, in read_csv
+    return _read(filepath_or_buffer, kwds)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Acer\AppData\Local\Programs\Python\Python311\Lib\site-packages\pandas\io\parsers\readers.py", line 300, in _read
+    parser = TextFileReader(filepath_or_buffer, **kwds)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Acer\AppData\Local\Programs\Python\Python311\Lib\site-packages\pandas\io\parsers\readers.py", line 1643, in __init__
+    self._engine = self._make_engine(f, self.engine)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Acer\AppData\Local\Programs\Python\Python311\Lib\site-packages\pandas\io\parsers\readers.py", line 1907, in _make_engine
+    self.handles = get_handle(
+                   ^^^^^^^^^^^
+  File "C:\Users\Acer\AppData\Local\Programs\Python\Python311\Lib\site-packages\pandas\io\common.py", line 939, in get_handle
+    handle = open(handle, ioargs.mode)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'D:\\TEKNOLOGI INFORMASI\\SEMESTER 5\\BI\\F1_UAS\\F1_DATASET\\status.csv'

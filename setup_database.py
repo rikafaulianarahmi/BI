@@ -1,16 +1,9 @@
-"""Setup awal database MyPit di PostgreSQL. Cukup dijalankan SEKALI (oleh DBA).
+"""Setup awal database MyPit (dijalankan sekali oleh DBA).
 
-Yang dilakukan:
-  1. Membuat 3 role (RBAC): etl_engineer, data_analyst, dashboard_reader
-  2. Membuat database mypit_dw dan 4 schema: staging, dw, mart, meta
-  3. Mengatur hak akses setiap role
-  4. Menyimpan password etl_engineer ke file pgpass milik pengguna Windows ini,
-     supaya pipeline terjadwal bisa login tanpa password tertulis di kode atau GitHub
+Membuat 3 role RBAC, database mypit_dw dengan schema staging, dw, mart, meta, beserta hak aksesnya,
+lalu menyimpan password etl_engineer ke pgpass agar pipeline terjadwal tidak memerlukan password di kode.
 
-Pemakaian (dari folder proyek):
-    python setup_database.py
-Anda akan diminta: password akun postgres (dibuat saat memasang PostgreSQL),
-lalu password baru untuk ketiga role. Pakai huruf dan angka saja.
+Pemakaian: python setup_database.py
 """
 import getpass
 import os

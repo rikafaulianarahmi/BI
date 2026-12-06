@@ -1,8 +1,5 @@
--- =====================================================================
--- SETUP DATABASE MyPit (dijalankan SEKALI oleh DBA dengan akun postgres, lewat setup_database.py)
--- Membuat: 3 role (RBAC), database mypit_dw, 4 schema, dan hak akses.
--- Password role dibaca dari environment variable (tidak ditulis di file ini).
--- =====================================================================
+-- Setup database MyPit (sekali, oleh DBA lewat setup_database.py): role RBAC, database, schema, hak akses.
+-- Password role dibaca dari environment variable.
 \set ON_ERROR_STOP on
 \getenv pw_etl MYPIT_PW_ETL
 \getenv pw_analyst MYPIT_PW_ANALYST

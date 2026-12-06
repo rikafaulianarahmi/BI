@@ -1,0 +1,47 @@
+@startuml storage_design_mypit
+title Storage Design - MyPit Data Warehouse
+
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam ArrowColor #181818
+
+node "Laptop kerja (Windows 11)\npenyimpanan lokal" as LAPTOP {
+  folder "F1_DATASET/\n14 CSV asli (10 dibaca ETL)\ndisimpan tanpa diubah" as RAW1
+  folder "f1db_csv/\n47 CSV F1DB (6 dibaca ETL)\ndisimpan tanpa diubah" as RAW2
+  node "run_pipeline.py\nbackup.py\netl_f1.py" as SKRIP
+  folder "hasil/\nekspor CSV dan Excel\nditimpa setiap eksekusi berhasil" as HASIL
+  folder "logs/\nlog per eksekusi dan\nriwayat_eksekusi.csv" as LOGS
+  node "PostgreSQL 18 - database mypit_dw" as PG {
+    database "schema mart\n4 data mart\nditimpa bila eksekusi berhasil" as MART
+    database "schema meta\nriwayat eksekusi, hasil uji,\nsidik sumber, lineage\nbertambah, disimpan permanen" as META
+    database "schema staging\n16 tabel, 8.412 baris\nditimpa setiap eksekusi" as STG
+    database "schema dw\n9 tabel, 5.314 baris\nditimpa bila eksekusi berhasil" as DW
+  }
+  folder "backup/\nberkas pg_dump (.dump)\n4 berkas terakhir" as BACKUP
+  node "Dashboard\nStreamlit (lokal)" as DASH
+  node "salin_ke_cloud.py" as SALIN
+}
+
+cloud "GitHub\nkode, SQL, dokumentasi\ntanpa password dan backup" as GITHUB
+cloud "Disk eksternal (disarankan)\nsalinan berkas backup\nparameter --backup" as DISK
+cloud "Neon - PostgreSQL 18 (cloud)\nsalinan 4 data mart + meta.etl_run_log\ndiperbarui manual" as NEON
+cloud "Streamlit Community Cloud\ndashboard daring (hanya baca)" as STCLOUD
+
+RAW1 --> SKRIP : dibaca
+RAW2 --> SKRIP : dibaca
+SKRIP --> HASIL : ekspor
+SKRIP --> LOGS : catat
+SKRIP --> MART
+SKRIP --> META
+SKRIP --> STG
+SKRIP --> DW
+SKRIP --> BACKUP : pg_dump mingguan
+SKRIP ..> GITHUB : kode disimpan
+BACKUP ..> DISK : disalin
+MART --> DASH : role dashboard_reader
+MART --> SALIN : dibaca
+META --> SALIN
+SALIN ..> NEON : disalin saat\ndijalankan
+NEON --> STCLOUD : role dashboard_reader
+@enduml
