@@ -1,0 +1,23 @@
+Uji pemulihan backup - database mypit_uji - 2026-12-07 22:29:59
+File backup : mypit_dw_20261207_102942.dump
+------------------------------------------------------------------------------
+Tabel                       |  Sebelum dihapus |  Sesudah pulih | Status
+------------------------------------------------------------------------------
+dw.dim_race                 |              114 |            114 | SAMA
+dw.dim_driver               |               35 |             35 | SAMA
+dw.dim_constructor          |               12 |             12 | SAMA
+dw.dim_status               |               50 |             50 | SAMA
+dw.dim_car                  |               50 |             50 | SAMA
+dw.dim_engine               |               18 |             18 | SAMA
+dw.fact_results             |             2278 |           2278 | SAMA
+dw.fact_sprint_results      |              480 |            480 | SAMA
+dw.fact_qualifying          |             2277 |           2277 | SAMA
+mart.mart_hasil_balapan     |             2278 |           2278 | SAMA
+mart.mart_kecepatan_mobil   |               50 |             50 | SAMA
+mart.mart_poin_pembalap     |              110 |            110 | SAMA
+mart.mart_poin_tim          |               50 |             50 | SAMA
+total poin fact_results     |          11540.5 |        11540.5 | SAMA
+------------------------------------------------------------------------------
+Langkah uji  : DROP TABLE dw.fact_results -> tabel hilang (ya) -> pulihkan()
+Waktu pemulihan: 0.8 detik (target RTO maksimal 1 jam)
+HASIL: DATA KEMBALI IDENTIK (13 tabel dan total poin sama)

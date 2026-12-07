@@ -1,0 +1,15 @@
+Uji validasi dengan data sengaja dirusak - database mypit_uji - 2026-12-07 22:29:32
+Isi database sebelum uji: 5314 baris dw, 2488 baris mart, total poin fact_results 11540.5
+--------------------------------------------------------------------------------------------------------
+Skenario        | Uji diharapkan | Uji yang gagal | Kode keluar ETL | Status
+--------------------------------------------------------------------------------------------------------
+Pembalap ganda  | V04            | V04            | 1               | SESUAI
+Status baru     | V10            | V10            | 1               | SESUAI
+Poin diubah     | V12            | V12            | 1               | SESUAI
+--------------------------------------------------------------------------------------------------------
+Pembalap ganda: Satu baris hasil Bahrain 2021 (posisi 10) diduplikasi dengan resultId baru
+Status baru: Status baru 'Kebakaran mesin' ditambahkan dan dipakai satu baris hasil Bahrain 2021
+Poin diubah: Poin pemenang Bahrain 2021 diubah dari 25 menjadi 26
+--------------------------------------------------------------------------------------------------------
+Isi database sesudah uji: SAMA dengan sebelum uji (13 tabel dw dan mart, jumlah baris dan total poin identik) -> DATA LAMA UTUH
+KESIMPULAN: 3/3 skenario ditangkap validasi dan data lama utuh

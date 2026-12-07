@@ -1,0 +1,79 @@
+2026-12-07 10:29:42 | INFO    | ==== PIPELINE MyPit run_id=20261207_102942 ====
+2026-12-07 10:29:42 | INFO    | >>> Tahap 1: BACKUP database ke D:\TEKNOLOGI INFORMASI\SEMESTER 5\BI\F1_UAS\backup
+2026-12-07 10:29:43 | INFO    | Backup OK: D:\TEKNOLOGI INFORMASI\SEMESTER 5\BI\F1_UAS\backup\mypit_dw_20261207_102942.dump (data 9 tabel dw + 4 tabel mart, 294 KB)
+2026-12-07 10:29:43 | INFO    | Retensi: backup lama dihapus mypit_dw_20261201_173840.dump
+2026-12-07 10:29:43 | INFO    | Backup tersimpan: 4 (maksimal 4)
+2026-12-07 10:29:43 | INFO    | >>> Tahap 2: ETL (dimulai langsung karena backup berhasil)
+2026-12-07 10:29:43 | INFO    | ==== ETL MyPit run_id=20261207_102942 | musim 2021-2025 | PostgreSQL localhost:5432/mypit_dw ====
+2026-12-07 10:29:43 | INFO    | ---- MULAI  1. EXTRACT
+2026-12-07 10:29:44 | INFO    | Extract races.csv                                        1172 baris  sha256=cfe8bb2f79b6...
+2026-12-07 10:29:44 | INFO    | Extract results.csv                                     27612 baris  sha256=95d5cebbd9a0...
+2026-12-07 10:29:44 | INFO    | Extract sprint_results.csv                                612 baris  sha256=5e5e848f6b36...
+2026-12-07 10:29:44 | INFO    | Extract qualifying.csv                                  11342 baris  sha256=cd4a6fba7576...
+2026-12-07 10:29:44 | INFO    | Extract drivers.csv                                       865 baris  sha256=d0a061348fc6...
+2026-12-07 10:29:44 | INFO    | Extract constructors.csv                                  214 baris  sha256=a80601ac9f69...
+2026-12-07 10:29:44 | INFO    | Extract circuits.csv                                       78 baris  sha256=a43c986bf3f4...
+2026-12-07 10:29:44 | INFO    | Extract status.csv                                        141 baris  sha256=6651b8a26b6e...
+2026-12-07 10:29:44 | INFO    | Extract driver_standings.csv                            35741 baris  sha256=e5d71d74c6a6...
+2026-12-07 10:29:44 | INFO    | Extract constructor_standings.csv                       13818 baris  sha256=6b6638fab20b...
+2026-12-07 10:29:44 | INFO    | Extract f1db-seasons-entrants-constructors.csv           1925 baris  sha256=cacca274c3ef...
+2026-12-07 10:29:44 | INFO    | Extract f1db-seasons-entrants-chassis.csv                2292 baris  sha256=3a83d7ed9fc5...
+2026-12-07 10:29:44 | INFO    | Extract f1db-chassis.csv                                 1153 baris  sha256=8dc3d5a7e9ee...
+2026-12-07 10:29:44 | INFO    | Extract f1db-seasons-entrants-engines.csv                2027 baris  sha256=be54e935f883...
+2026-12-07 10:29:44 | INFO    | Extract f1db-engines.csv                                  424 baris  sha256=2c0a8bb3597d...
+2026-12-07 10:29:44 | INFO    | Extract f1db-engine-manufacturers.csv                      78 baris  sha256=ebd5ab852678...
+2026-12-07 10:29:44 | INFO    | Filter musim 2021-2025: races 1172 -> 114, results 27612 -> 2278, sprint 612 -> 480, qualifying 11342 -> 2277
+2026-12-07 10:29:44 | INFO    | ---- SELESAI 1. EXTRACT (1.06 detik)
+2026-12-07 10:29:44 | INFO    | ---- MULAI  2. STAGING
+2026-12-07 10:29:45 | INFO    | Staging ditulis ke schema staging (16 tabel)
+2026-12-07 10:29:47 | INFO    | ---- SELESAI 2. STAGING (3.00 detik)
+2026-12-07 10:29:47 | INFO    | ---- MULAI  3. TRANSFORM
+2026-12-07 10:29:48 | INFO    | Transform: dim_race 114, dim_driver 35, dim_constructor 12, dim_status 50, dim_car 50, dim_engine 18, fact_results 2278, fact_sprint_results 480, fact_qualifying 2277
+2026-12-07 10:29:48 | INFO    | Nilai kosong yang dibiarkan kosong (tidak diestimasi): Q1Ms 27, WaktuTerbaikMs 25
+2026-12-07 10:29:48 | INFO    | ---- SELESAI 3. TRANSFORM (0.43 detik)
+2026-12-07 10:29:48 | INFO    | ---- MULAI  4. VALIDASI SEBELUM LOAD
+2026-12-07 10:29:48 | INFO    | [V01] Staging lengkap (jumlah baris extract = staging)               LOLOS (16 tabel)
+2026-12-07 10:29:48 | INFO    | [V02] Kunci asing fakta cocok dengan dimensi                         LOLOS (3 fakta x 5-6 kunci)
+2026-12-07 10:29:48 | INFO    | [V03] Setiap baris fakta punya mobil dan mesin                       LOLOS 
+2026-12-07 10:29:48 | INFO    | [V04] Tidak ada pembalap ganda pada balapan yang sama                LOLOS 
+2026-12-07 10:29:48 | INFO    | [V05] Tepat satu pemenang per balapan (utama dan sprint)             LOLOS 
+2026-12-07 10:29:48 | INFO    | [V06] dim_car: satu mobil per tim per musim, chassis dan mesin terisi LOLOS (50 mobil)
+2026-12-07 10:29:48 | INFO    | [V07] Semua mobil dan mesin terpakai (tidak ada dimensi yatim)       LOLOS 
+2026-12-07 10:29:48 | INFO    | [V08] Selisih ke pole >= 0 dan tiap balapan punya waktu pole (0%)    LOLOS 
+2026-12-07 10:29:48 | INFO    | [V09] Standardisasi: tidak ada singkatan negara, setiap tim punya GrupTim LOLOS (25 negara, 12 tim -> 10 grup)
+2026-12-07 10:29:48 | INFO    | [V10] T11: setiap status punya KategoriStatus                        LOLOS ({'Teknis': 33, 'Finis': 6, 'Insiden': 5, 'Lainnya': 4, 'Diskualifikasi': 2})
+2026-12-07 10:29:48 | INFO    | [V11] T12: setiap mesin punya GrupPemasokMesin                       LOLOS (4 grup pemasok)
+2026-12-07 10:29:48 | INFO    | [V12] Rekonsiliasi poin pembalap = klasemen akhir pembalap           LOLOS (110 dari 110 kombinasi cocok)
+2026-12-07 10:29:48 | INFO    | [V13] Rekonsiliasi poin tim = klasemen akhir konstruktor             LOLOS (50 dari 50 kombinasi cocok)
+2026-12-07 10:29:48 | INFO    | ---- SELESAI 4. VALIDASI SEBELUM LOAD (0.25 detik)
+2026-12-07 10:29:48 | INFO    | ---- MULAI  5. LOAD + DATA MART + VALIDASI SESUDAH LOAD (satu transaksi)
+2026-12-07 10:29:48 | INFO    | Perubahan data sumber dibanding eksekusi sukses terakhir: tidak
+2026-12-07 10:29:49 | INFO    | [V14] Semua tabel dw dan mart terbentuk dengan primary key           LOLOS (13 tabel)
+2026-12-07 10:29:49 | INFO    | [V15] Kunci asing ditegakkan PostgreSQL (constraint FK aktif)        LOLOS (17 constraint FK)
+2026-12-07 10:29:49 | INFO    | [V16] Jumlah baris di database = hasil transformasi                  LOLOS (5314 baris di 9 tabel)
+2026-12-07 10:29:49 | INFO    | [V17] Data mart cocok dengan tabel fakta (total poin dan jumlah baris) LOLOS (total poin 12314.5 sama di 3 mart)
+2026-12-07 10:29:49 | INFO    | Transaksi COMMIT: data warehouse (schema dw), data mart (schema mart), dan metadata (schema meta) diperbarui
+2026-12-07 10:29:49 | INFO    | ---- SELESAI 5. LOAD + DATA MART + VALIDASI SESUDAH LOAD (satu transaksi) (0.94 detik)
+2026-12-07 10:29:49 | INFO    | ---- MULAI  6. EKSPOR CSV/EXCEL
+2026-12-07 10:30:00 | INFO    | Ekspor: 13 CSV dan F1_DW_2021_2025.xlsx ke D:\TEKNOLOGI INFORMASI\SEMESTER 5\BI\F1_UAS\hasil
+2026-12-07 10:30:00 | INFO    | ---- SELESAI 6. EKSPOR CSV/EXCEL (11.40 detik)
+2026-12-07 10:30:00 | INFO    | Ringkasan data per file sumber:
+                                  file  baris_mentah  baris_staging  dibuang_filter_musim  nilai_kosong
+                             races.csv          1172            114                  1058           340
+                           results.csv         27612           2278                 25334          2788
+                    sprint_results.csv           612            480                   132           467
+                        qualifying.csv         11342           2277                  9065          1780
+                           drivers.csv           865            865                     0          1559
+                      constructors.csv           214            214                     0             0
+                          circuits.csv            78             78                     0             0
+                            status.csv           141            141                     0             0
+                  driver_standings.csv         35741            110                 35631             0
+             constructor_standings.csv         13818             50                 13768             0
+f1db-seasons-entrants-constructors.csv          1925             50                  1875             0
+     f1db-seasons-entrants-chassis.csv          2292             50                  2242             0
+                      f1db-chassis.csv          1153           1153                     0             0
+     f1db-seasons-entrants-engines.csv          2027             50                  1977             0
+                      f1db-engines.csv           424            424                     0             3
+         f1db-engine-manufacturers.csv            78             78                     0           118
+2026-12-07 10:30:00 | INFO    | ==== ETL SELESAI: 17/17 uji lolos, 17.10 detik ====
+2026-12-07 10:30:00 | INFO    | ==== PIPELINE SUKSES ====
