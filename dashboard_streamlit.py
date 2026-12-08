@@ -417,7 +417,7 @@ def penyebab(kategori):
 ARTI_PENYEBAB = {
     "Mobil rusak": "masalah teknis mobil: mesin, girboks, rem, hidrolik, dan sejenisnya",
     "Insiden": "tabrakan, kecelakaan, atau tergelincir keluar lintasan",
-    "Lainnya": "mundur tanpa rincian, mengundurkan diri, didiskualifikasi, pembalap sakit, bobot mobil kurang, ban bocor",
+    "Lainnya": "didiskualifikasi (termasuk bobot mobil kurang), mundur tanpa rincian, mengundurkan diri, pembalap sakit, ban bocor",
 }
 
 
@@ -1108,7 +1108,8 @@ def halaman_ringkasan():
     pita("2 · Keandalan", "Seberapa sering tidak finis, dan karena apa?", "perkakas",
          sel["21"].html, sel["22"].html,
          lambda: tampilkan(grafik_tidak_finis_musim(hasil), 300),
-         'Tinggi batang = persentase tidak finis. <b>Lainnya</b> = mundur, didiskualifikasi, dan sejenisnya. '
+         'Tinggi batang = persentase tidak finis. <b>Lainnya</b> = didiskualifikasi, mundur tanpa rincian, pembalap sakit, '
+         'dan sejenisnya (rinciannya di halaman Keandalan). '
          '<b>Klik penyebab</b> di legenda untuk menonjolkannya.', "mart.mart_hasil_balapan", ins.insight_keandalan(hasil))
     pita("3 · Kecepatan vs hasil", "Apakah mobil yang cepat selalu dapat poin banyak?", "kecepatan",
          sel["31"].html, sel["32"].html,
@@ -1271,24 +1272,42 @@ def halaman_keandalan():
 
     # kedua grafik bertumpuk agar label tidak terhimpit
     judul_grup("Apa penyebab tidak finis yang paling sering?",
-               f"10 penyebab terbanyak ({escape(siapa)}); istilah resmi F1 muncul saat kursor diarahkan. <b>Klik legenda</b> untuk "
-               "menonjolkan satu jenis penyebab.")
+               f"Penyebab tidak finis ({escape(siapa)}). <b>Pilih kelompok</b> untuk melihat semua penyebab di dalamnya; "
+               "istilah resmi F1 muncul saat kursor diarahkan.")
+    rincian = st.segmented_control("Tampilkan", ["10 terbanyak", "Mobil rusak", "Insiden", "Lainnya"],
+                                   default="10 terbanyak", key="rincian_penyebab",
+                                   help="10 terbanyak = gabungan semua kelompok. Pilih satu kelompok untuk melihat "
+                                        "seluruh penyebab di dalamnya.") or "10 terbanyak"
     p = td.groupby(["Status", "KategoriStatus"]).size().rename("Jumlah").reset_index()
-    p = p.sort_values("Jumlah", ascending=False).head(10)
     p["Penyebab"] = p["KategoriStatus"].map(penyebab)
+    if rincian == "10 terbanyak":
+        p = p.sort_values("Jumlah", ascending=False).head(10)
+    else:
+        # semua penyebab dalam satu kelompok, termasuk yang jarang (perbaikan: rincian "Lainnya")
+        p = p[p["Penyebab"] == rincian].sort_values("Jumlah", ascending=False)
+        n_kel = int(p["Jumlah"].sum())
+        if n_kel:
+            catatan(f"<b>{rincian}</b>: {angka(n_kel, 0)} hasil tidak finis "
+                    f"({persen(n_kel / len(hasil)) if len(hasil) else '-'} dari semua hasil balapan {escape(siapa)}), "
+                    f"terdiri atas {len(p)} jenis penyebab. Artinya: {escape(ARTI_PENYEBAB[rincian])}.")
     p["Arti"] = p["Penyebab"].map(ARTI_PENYEBAB)
+    p["KategoriDW"] = p["KategoriStatus"]                      # nilai asli dw.dim_status (aturan T11)
     p["Nama"] = p["Status"].map(status_id)                      # contoh: "Tabrakan (Collision)" untuk tooltip
     p["Label"] = p["Status"].map(lambda x: STATUS_ID.get(x, x))  # label sumbu lebih pendek agar legenda tidak terpotong
     legenda = alt.selection_point(name="legenda_penyebab", fields=["Penyebab"], bind="legend")
-    tampilkan(alt.Chart(p).mark_bar(cornerRadiusEnd=3).encode(
-        x=alt.X("Jumlah:Q", axis=sumbu("Jumlah kejadian", tickMinStep=1)),
-        y=alt.Y("Label:N", sort="-x", title=None, axis=alt.Axis(labelOverlap=False, labelLimit=260)),
-        color=alt.Color("Penyebab:N", scale=WARNA_PENYEBAB, title=None),
-        opacity=alt.condition(legenda, alt.value(1), alt.value(0.2)),
-        tooltip=[alt.Tooltip("Nama:N", title="Penyebab"), alt.Tooltip("Penyebab:N", title="Jenis"),
-                 alt.Tooltip("Arti:N", title="Artinya"),
-                 "Jumlah:Q"]).add_params(legenda),
-        max(320, 34 * len(p)))
+    if p.empty:
+        st.info(f"Tidak ada hasil tidak finis kelompok {rincian} untuk {siapa}.")
+    else:
+        # jarak antarbatang tetap 34 px dan tebal batang 24 px, berapa pun jumlah penyebabnya
+        tampilkan(alt.Chart(p).mark_bar(cornerRadiusEnd=3, size=24).encode(
+            x=alt.X("Jumlah:Q", axis=sumbu("Jumlah kejadian", tickMinStep=1)),
+            y=alt.Y("Label:N", sort="-x", title=None, axis=alt.Axis(labelOverlap=False, labelLimit=260)),
+            color=alt.Color("Penyebab:N", scale=WARNA_PENYEBAB, title=None),
+            opacity=alt.condition(legenda, alt.value(1), alt.value(0.2)),
+            tooltip=[alt.Tooltip("Nama:N", title="Penyebab"), alt.Tooltip("Penyebab:N", title="Jenis"),
+                     alt.Tooltip("KategoriDW:N", title="KategoriStatus (DW)"), alt.Tooltip("Arti:N", title="Artinya"),
+                     "Jumlah:Q"]).add_params(legenda),
+            alt.Step(34))
     sumber("mart.mart_hasil_balapan", "kolom Status dan KategoriStatus, hanya TidakDiklasifikasikan = 1")
     judul_grup("Tim mana yang paling sering tidak finis?",
                "Persentase hasil tidak finis per tim, menurut penyebab. <b>Klik batang</b> untuk menyorot tim; "
@@ -1498,7 +1517,7 @@ PANDUAN = """
 - **Tidak finis**: hasil yang **tidak diklasifikasikan** di hasil resmi, karena mobil berhenti sebelum menempuh jarak minimum.
 - **Mobil rusak (teknis)**: tidak finis karena masalah mesin, girboks, rem, hidrolik, dan sejenisnya.
 - **Insiden**: tidak finis karena tabrakan atau kecelakaan.
-- **Lainnya**: penyebab selain mobil rusak dan insiden: mundur tanpa rincian, mengundurkan diri, didiskualifikasi, pembalap sakit, bobot mobil kurang, atau ban bocor.
+- **Lainnya**: penyebab selain mobil rusak dan insiden: didiskualifikasi (termasuk bobot mobil kurang), mundur tanpa rincian, mengundurkan diri, pembalap sakit, atau ban bocor. Rinciannya: halaman Keandalan, pilih **Lainnya**.
 - **Kualifikasi**: sesi menentukan urutan start berdasarkan waktu satu lap tercepat.
 - **Pole**: waktu tercepat di kualifikasi.
 - **Selisih ke waktu tercepat** (istilah F1: *gap ke pole*): selisih waktu kualifikasi terbaik sebuah mobil terhadap waktu tercepat, dalam persen. Makin kecil = makin cepat.

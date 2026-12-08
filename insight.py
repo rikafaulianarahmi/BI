@@ -154,11 +154,13 @@ def insight_tren(tim, pembalap):
             naik, turun = ubah.idxmax(), ubah.idxmin()
             dampak = (f"Dari {tahun[0]} ke {tahun[-1]}, {naik} naik {int(ubah.max())} peringkat "
                       f"(peringkat {int(awal[naik])} → {int(akhir[naik])}), sedangkan {turun} turun {int(-ubah.min())} peringkat "
-                      f"(peringkat {int(awal[turun])} → {int(akhir[turun])}). Peta kekuatan berubah, sehingga nilai kerja sama "
-                      f"dan posisi tawar tiap tim ikut bergeser.") if ubah.max() > 0 and ubah.min() < 0 else \
+                      f"(peringkat {int(awal[turun])} → {int(akhir[turun])}). Total poin beberapa musim menutupi tren terbaru, "
+                      f"sehingga tidak cukup sebagai dasar keputusan musim berikutnya.") if ubah.max() > 0 and ubah.min() < 0 else \
                      "Urutan tim relatif stabil antara musim pertama dan terakhir yang dipilih."
-            rekomendasi = (f"Commercial and Partnerships memantau {naik} sebagai tim yang sedang naik; "
-                           f"Team Principal menjadikan selisih poin dengan pemimpin ({pemimpin}) sebagai target musim berikutnya.")
+            juara_akhir = juara[-1][1] if juara else pemimpin
+            rekomendasi = (f"Team Principal menilai pesaing dari tren musim terakhir dan menjadikan {juara_akhir} acuan benchmark; "
+                           f"Commercial and Partnerships memakai tren ini dalam pembahasan kerja sama"
+                           + (f", termasuk memantau {naik} yang sedang naik." if naik != juara_akhir else "."))
         else:
             dampak, rekomendasi = "Data peringkat tidak lengkap.", "Lengkapi data peringkat tim."
     else:
@@ -188,16 +190,22 @@ def insight_keandalan(hasil, tim_sorot=None):
                    f"{len(teknis)} kerusakan mobil.")
     else:
         mengapa = "Tidak ada hasil tidak finis karena kerusakan mobil pada pilihan ini."
-    # tim dengan proporsi kerusakan mobil tertinggi (dibandingkan semua tim, bukan hanya yang disorot)
-    per_tim = (hasil.assign(Rusak=(hasil["TidakDiklasifikasikan"] == 1) & (hasil["GagalTeknis"] == 1))
-                    .groupby("NamaTim")["Rusak"].mean().sort_values(ascending=False))
-    terburuk = per_tim.index[0]
     rata = ((hasil["TidakDiklasifikasikan"] == 1) & (hasil["GagalTeknis"] == 1)).mean()
     if tim_sorot:
         posisi = "di atas" if tk > rata else ("di bawah" if tk < rata else "sama dengan")
         mengapa += f" Proporsi mobil rusak {tim_sorot} ({persen(tk)}) {posisi} rata-rata semua tim ({persen(rata)})."
-    else:
-        mengapa += f" Proporsi mobil rusak tertinggi ada pada {terburuk} ({persen(per_tim.iloc[0])}; rata-rata semua tim {persen(rata)})."
+    elif h["Tahun"].nunique() > 1:
+        # musim dengan proporsi mobil rusak tertinggi (laporan subbab 4.4)
+        rusak = (h["TidakDiklasifikasikan"] == 1) & (h["GagalTeknis"] == 1)
+        per_musim = pd.DataFrame({"tf": h.groupby("Tahun")["TidakDiklasifikasikan"].mean(),
+                                  "tk": rusak.groupby(h["Tahun"]).mean()})
+        th = int(per_musim["tk"].idxmax())
+        mengapa += (f" Musim terburuk adalah {th} ({persen(per_musim.loc[th, 'tf'])} tidak finis dan "
+                    f"{persen(per_musim.loc[th, 'tk'])} karena mobil rusak)"
+                    + (", kemungkinan karena tim masih beradaptasi dengan regulasi teknis baru yang berlaku pada musim itu."
+                       if th == 2022 else "."))
+    if ins is not None and tk is not None and ins > tk:
+        mengapa += f" Insiden ({persen(ins)}) justru lebih sering daripada kerusakan mobil ({persen(tk)})."
     if len(teknis):
         dampak = (f"Setiap hasil tidak finis bernilai 0 poin pada balapan itu. {len(teknis)} kerusakan mobil adalah "
                   f"peluang poin yang hilang dan paling mungkin dicegah oleh tim sendiri, berbeda dengan insiden.")
@@ -208,10 +216,9 @@ def insight_keandalan(hasil, tim_sorot=None):
         rekomendasi = (f"Keandalan mobil {tim_sorot} sudah tidak di atas rata-rata; Race Operations memfokuskan perbaikan "
                        f"pada pengurangan insiden ({persen(ins)} hasil), misalnya lewat evaluasi kontak di lap awal.")
     else:
-        target = tim_sorot or terburuk
-        rekomendasi = (f"Technical Director memprioritaskan pemeriksaan keandalan pada {target}"
-                       + (f", dimulai dari komponen {STATUS_ID.get(hitung.index[0], hitung.index[0]).lower()}" if len(teknis) else "")
-                       + "; Race Operations meninjau insiden berulang untuk mengurangi kontak di lintasan.")
+        komponen = STATUS_ID.get(hitung.index[0], hitung.index[0]).lower() if len(teknis) else "mobil"
+        rekomendasi = (f"Technical Director memprioritaskan uji ketahanan {komponen}, terutama menjelang perubahan regulasi; "
+                       f"Race Operations meninjau insiden yang berulang melalui halaman Detail tim.")
     return {"terjadi": terjadi, "mengapa": mengapa, "dampak": dampak, "rekomendasi": rekomendasi,
             "untuk": "Technical Director · Race Operations"}
 
@@ -280,7 +287,7 @@ def insight_tim(nama, tim_semua, hasil_semua, mobil_semua):
         rekomendasi = (f"Technical Director {nama} memprioritaskan "
                        + ("keandalan mobil" if any(x.startswith("mobil") for x in lemah) else "")
                        + (" dan " if len(lemah) == 2 else "")
-                       + ("kecepatan kualifikasi" if any(x.startswith("gap") for x in lemah) else "") + ".")
+                       + ("kecepatan kualifikasi" if any(x.startswith("selisih") for x in lemah) else "") + ".")
     else:
         mengapa = (f"{nama} tidak lebih buruk dari rata-rata semua tim pada keandalan (mobil rusak {persen(tk)}) "
                    f"dan kecepatan (selisih ke waktu tercepat {persen(gap, 2)}).")
