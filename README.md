@@ -51,6 +51,8 @@ F1_UAS/
 ├── run_pipeline.bat         Dipanggil Windows Task Scheduler
 ├── scheduler/daftar_jadwal.ps1   Mendaftarkan jadwal Senin 02:00 ke Task Scheduler
 ├── uji_rbac.py              Uji hak akses setiap role
+├── uji_data_rusak.py        Uji validasi: data sumber sengaja dirusak, ETL harus berhenti dan data lama utuh
+├── uji_pemulihan.py         Uji pemulihan: tabel fakta dihapus lalu dipulihkan dari backup terbaru
 ├── salin_ke_cloud.py        Menyalin data mart ke PostgreSQL online (Neon) untuk dashboard yang di-deploy
 ├── analisis_sql.py          Query tiga analisis langsung ke schema dw
 ├── dashboard_streamlit.py   Dashboard BI (5 halaman, 12 KPI) yang membaca data mart dengan role dashboard_reader
@@ -69,7 +71,7 @@ F1_UAS/
 ## Prasyarat
 
 1. **PostgreSQL** (versi 15 atau lebih baru) dengan komponen *Command Line Tools* (psql, pg_dump, pg_restore).
-2. **Python 3.11** + library: `pip install -r requirements.txt` (pandas, openpyxl, streamlit, psycopg). Pipeline ETL,
+2. **Python 3.11** + library: `pip install -r requirements.txt` (pandas, openpyxl, streamlit, psycopg; scipy dan matplotlib untuk `analisis_sus.py`). Pipeline ETL,
    backup, dan restore memakai klien resmi PostgreSQL (psql, pg_dump, pg_restore). Library `psycopg` hanya dipakai
    dashboard bila psql tidak tersedia, yaitu saat di-deploy ke Streamlit Community Cloud.
 
@@ -85,6 +87,8 @@ F1_UAS/
 | Lihat hasil analisis | `python analisis_sql.py` | Kapan saja |
 | Backup manual | `python backup.py` | Kapan saja |
 | Pulihkan dari backup terbaru | `python pulihkan_backup.py` | Bila data rusak/hilang |
+| Uji validasi dengan data rusak | `python uji_data_rusak.py` | Untuk bukti; memakai database salinan `mypit_uji` (dipulihkan dari backup), bukan `mypit_dw` |
+| Uji pemulihan backup | `python uji_pemulihan.py` | Untuk bukti; memakai database salinan `mypit_uji`, bukan `mypit_dw` |
 
 `setup_database.py` menyimpan password `etl_engineer` di file *pgpass* milik pengguna Windows
 (`%APPDATA%\postgresql\pgpass.conf`), sehingga pipeline terjadwal bisa login tanpa password tertulis di kode
